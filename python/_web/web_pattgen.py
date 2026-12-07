@@ -1,4 +1,4 @@
-# Datei-Version: 1.26 (2026-11-24) - web_pattgen.py
+# Datei-Version: 1.26 (2026-12-04) - web_pattgen.py
 # ----------------------------------------------------------------------------------------------
 # Name:           web_pattgen.py
 # Path:           _web/web_pattgen.py

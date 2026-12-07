@@ -1,95 +1,10 @@
 # MobaLedLib Studio – Installation und Betrieb
-
-## Lokaler PC-Fix: Timeline direkt per WLAN oder USB übertragen (2026-12-06)
-
-Der Haken „gleich zur LichtMaschine schicken“ führte bisher innerhalb des ursprünglichen Export-Rückrufs direkt zur Header-Erstellung und USB-Prüfung. Das Web-Hinweisband exportiert jetzt zunächst ohne diesen Direktaufruf. Nur nach erfolgreichem Rückruf und abgeschlossener Zielzeilenauswahl ruft es die vorhandene Funktion „Setup übertragen“ auf. Damit gelten dieselbe ESP32-WLAN/USB-Auswahl, dieselben Geräteeinstellungen und dasselbe Wiederverbinden wie beim normalen Übertragen. Kein zusätzlicher Compiler- oder Uploadweg. Nano und Pico verwenden weiterhin ihren normalen USB-Weg; ESP32 bietet WLAN nach den bestehenden WLAN-/OTA-Einstellungen an.
-
-Ohne Haken erfolgt nur der Export. Ungültige Auswahl und Exportfehler starten keinen Upload. Aufrufer ohne neue optionale Transferfunktion behalten das bisherige Verhalten. Komponenten: web_form_exchange.py 1.06, webmobaledlib.py 6.21 (zentrale VERSION 6.13), test_timeline_transfer.py 1.00. Automatisierte Tests prüfen Aufrufreihenfolge, deaktivierten Haken, ungültige Auswahl, Fehler und alte Aufrufer. Hardwareübertragung wurde nicht ausgelöst. Nur auf dem PC installiert; kein GitHub-Push und keine VM-Änderung. Nach Neustart: Timeline übertragen, Zielzeile wählen, Haken setzen und bei eingerichtetem ESP32 WLAN/USB-Auswahl kontrollieren; Abbrechen darf keine USB-Prüfung starten.
-
-
-## Lokaler PC-Fix: RGB/HSV sofort aktualisieren (2026-12-06)
-
-Der Moduswechsel speichert zuerst den neuen Zustand und wartet anschließend nacheinander auf Ergebnis- und Tabellenaktualisierung. Dadurch wird der Tabellenaufbau nicht nur im Hintergrund angestoßen. Es ist kein anschließender Klick in eine Werte-Zelle erforderlich. Zahlen, Kanalbeschriftungen und Grafik wechseln gemeinsam. Komponenten: timeline_editor.py 1.07, webmobaledlib.py 6.20 (zentrale VERSION weiter 6.13), test_timeline_cells.py 1.04.
-
-57 Tests erfolgreich, einschließlich beider Umschaltrichtungen und Reihenfolge der Aktualisierung. Im Windows-Testbrowser RGB → HSV und HSV → RGB ohne Zellbearbeitung geprüft: H/S/V-Zeilen und Zahlen erscheinen bzw. verschwinden; gespeicherte x-Werte bleiben erhalten. Nur lokal auf dem PC installiert. Anwendung neu starten und Browser neu laden.
-
-
-## Lokaler PC-Test: HSV-Nullwerte ausblenden (2026-12-06)
-
-Nullwerte erscheinen in der HSV-Tabelle als leere Zellen. Die internen Werte und die Farbberechnung bleiben erhalten; Werte ungleich 0 bleiben sichtbar. Komponenten: timeline_editor.py 1.06, webmobaledlib.py 6.19, zentrale VERSION weiter 6.13. Nur lokal auf dem PC installiert. Prüfen: HSV aktivieren, leere/0-Zellen bleiben leer und x erscheint weiterhin als Höchstwert.
-
-
-## Lokaler PC-Test: HSV-Grafik im bisherigen Dreiecksdesign (2026-12-06)
-
-Die HSV-Mischfarbe erscheint jetzt gemeinsam über drei Kanalzeilen, unabhängig von der RGB-Darstellung zusammen/separat. Bei weichen Übergängen werden Höhe und Dreiecksform aus den V-Werten des vorherigen und aktuellen Schritts gebildet; die Farbe verläuft zwischen den beiden Mischfarben. Am Sequenzbeginn beginnt die Rampe bei 0. „Vom aktuellen Wert beginnen“ ergänzt dort das symbolische graue Startdreieck. Ohne weichen Übergang zeigt die Grafik einen konstanten Füllstand. H/S/V-Zahlen, Kanalnamen und gespeicherte Werte bleiben erhalten.
-
-Komponenten: timeline_editor.py 1.05, webmobaledlib.py 6.18; zentrale VERSION bleibt 6.13. 56 automatisierte Tests erfolgreich. Browserprüfung: gemeinsame Grafik über drei Zeilen, graues Startdreieck, V von 0 auf 255 mit ansteigender Rampe und Farbverlauf, editierbare Werte darüber. Standard-HSV-Farbvorschau bleibt eine Annäherung an die FastLED-Hardwarekennlinie. Nur auf dem Windows-PC installiert; keine Veröffentlichung auf GitHub und keine VM-Installation.
-
-Zum Testen Anwendung neu starten, Browser neu laden, HSV und grafische Anzeige einschalten sowie „Weicher Übergang“ aktivieren. V-Werte benachbarter Schritte verändern und steigende/fallende Dreiecke kontrollieren.
-
-
-## HSV-Anzeige im Timeline Editor2 (2026-12-06)
-
-Bei „HSV-Werte statt RGB-Werte verwenden: Ein“ steht an jeder Kanalnummer H (Farbton), S (Sättigung) oder V (Helligkeit). Vorhandene Kanalnamen bleiben erhalten. Die Wertefelder zeigen Zahlen: x erscheint als Höchstwert der eingestellten Bitauflösung, leere Werte als 0. Das Umschalten allein ändert diese gespeicherten Werte nicht.
-
-Bei eingeschalteter grafischer Anzeige zeigt jede vollständige HSV-Gruppe die resultierende Farbe als Hintergrund und Farbstreifen; der Hinweis nennt H/S/V auf 0–255 skaliert. Unvollständige Gruppen erhalten keine Mischung. Die Vorschau verwendet Standard-HSV (colorsys), sie ist eine Orientierung und bildet die FastLED-Regenbogenkennlinie der Hardware nicht exakt nach. Die RGB-Farbauswahl bleibt im HSV-Modus deaktiviert. Zur RGB-Ansicht zurückschalten stellt die bisherige Darstellung wieder her.
-
-Komponenten: timeline_editor.py 1.04, webmobaledlib.py 6.17 (zentrale VERSION bleibt 6.13), test_timeline_cells.py 1.02; neue Texte in sieben Sprachen. 55 automatisierte Tests erfolgreich. Browserprüfung: HSV einschalten, H/S/V-Beschriftung, Zahlen statt x und Farbstreifen sichtbar. Hardwarevergleich nicht ausgeführt. Nach Installation Anwendung neu starten und Browser neu laden.
-
-
-## Korrektur: LED-Farbdialog nach Fokuswechsel (2026-12-06)
-
-Beim Verlassen einer Werte-Zelle wurde die gesamte Tabelle samt Kontextmenüs gelöscht. Jetzt werden nur die vorhandenen Grafikflächen aktualisiert, sodass der Menüaufruf erhalten bleibt. Komponenten: timeline_editor.py 1.03, timeline_cells.py 1.01, webmobaledlib.py 6.16; zentrale Version weiterhin 6.13.
-
-Geprüft: 53 automatisierte Tests; im isolierten Windows-Testbrowser eine Zelle bearbeiten, auf einer anderen rechts klicken, LED-Farbe wählen, Dialog öffnen und Rot übernehmen (255/leer/leer, leere Werte entsprechen 0). Firefox am Benutzer-PC war durch die Browserzugriffsbeschränkung nicht direkt prüfbar. Anwendung nach Installation neu starten.
-
-
-## Timeline Editor2: Zellmenü und RGB-Farbauswahl (2026-12-06)
-
-Rechtsklick auf eine Werte-Zelle bietet wieder Zelle bearbeiten, Kopieren, Ausschneiden, Einfügen, Löschen und LED-Farbe wählen. Die Farbe schreibt die drei RGB-Kanäle im gewählten Schritt; bei 4 Bit ergibt Weiß 15/15/15. Die Anzeige zusammen/separat ändert daran nichts. Vollständige RGB-Gruppen werden anhand des Startkanals bestimmt; im HSV-Modus ist die RGB-Farbauswahl deaktiviert. Kanalbezeichnungen behalten ihre getrennte Zeilenfarbe.
-
-Technik: timeline_editor.py 1.02, neues timeline_cells.py 1.00, webmobaledlib.py Komponente 6.15 mit Mindestversionen; zentrale VERSION bleibt 6.13. Vier neue Texte sind in allen sieben Sprachen enthalten. Ein Fokuswechsel beim Menüöffnen wird vermieden. Zwischenablage unterstützt tabulatorgetrennte Blöcke und intern kopierte Werte als Rückfall. Rückgängig/Wiederholen berücksichtigt Menüänderungen.
-
-Geprüft: 52 automatisierte Tests einschließlich Bitauflösung 1–8, RGB-Gruppen, HSV-Schutz, Einfügen, Undo/Redo, Originalberechnung und PCF-Speichern/Laden. Im isolierten Windows-Browser: alle sechs Menüeinträge, Farbdialog und Weiß als 255/255/255 bei 8 Bit. Hardware und externe Systemzwischenablage auf weiteren Plattformen wurden nicht geprüft.
-
-Prüfschritte: Werte-Zelle rechts anklicken; Weiß wählen und drei passende Kanalwerte kontrollieren; mit 16 Helligkeitswerten 15/15/15 erwarten; Speichern und neu laden; Kopieren, Ausschneiden, Einfügen und Löschen prüfen. Nach Installation Anwendung neu starten und Browser neu laden.
-
-*Datei-Version: 6.24 (2026-12-06), gilt für Version 6.13*
+*Datei-Version: 6.20 (2026-12-07), gilt für Version 6.20*
 Windows · macOS · Linux-Desktop · Raspberry Pi
 
 Der Programmgenerator läuft als Web-Oberfläche: Das Programm startet auf dem Rechner, an dem der Arduino per USB hängt, und
 du bedienst es im Browser (Edge, Chrome, Firefox, Safari). Es ersetzt die bisherige Tk-Version und enthält deren Programmmodule.
 Diese Anleitung gilt für alle vier Systeme. **Eilige lesen nur den Schnellstart.** Wer es genauer wissen will, liest Kapitel 1 und 2 und danach das Kapitel für sein System. Betatester finden eine Checkliste in `install/BETATEST_Checkliste.md`.
-
-## Neuer Timeline Editor v37 (Testbeitrag auf 6.05)
-
-Im Reiter Timeline Editor2 stehen die Einstellungen in vier Bereichen über der LED-Tabelle. Du kannst sie mit Einstellungen ausblenden einklappen. Ändere Werte direkt in der Tabelle. Leere Zeitfelder am Ende wiederholen den eingegebenen Zeitrhythmus; Lücken innerhalb des Zeitrhythmus werden rot markiert.
-
-Ein Rechtsklick auf einen Spaltenkopf öffnet Einfügen und Löschen. Die Pfeile darüber machen Spaltenoperationen rückgängig oder wiederholen sie. Bei eingeschalteten Startpunkten öffnet ein Rechtsklick in der Goto-Zeile die Sequenz- und Sprungauswahl. Ein Rechtsklick auf die Kanalbezeichnung öffnet die Farbauswahl.
-
-Die Blattreiter unten wählen die vorhandene Seite. Optionen enthält Beispiele, Laden und Speichern. Test Pattern öffnet die vorhandene Vorschau. Import von ProgGen und Export zu ProgGen nutzen die Originalfunktionen. Beschreibung und Bilder bleiben an die Seite gebunden; Der Spezialmodus-Button entfällt. Ein zweiter Server wird nicht benötigt.
-
-Bilder stehen nach ihrer gespeicherten Reihenfolge mittig unter Spalten 2, 4, 6 usw., mit einer Zeile Abstand unter der letzten LED. Alle Bilder beginnen auf gleicher Höhe. Der horizontale Bildlauf bewegt Tabelle und Bilder gemeinsam; die Bildgrößen bleiben erhalten. Vorhandene Dateien müssen dafür nicht neu importiert werden.
-
-Die neue Test-Werkzeugleiste zeigt von links nach rechts Timeline übertragen, Timeline abrufen, Timeline simulieren, Timeline löschen, Neue Timeline und Optionen. Übertragen bedeutet Export zum Programmgenerator, Abrufen bedeutet Import von dort. Neue Timeline verwendet wie bisher Neues Blatt: Du benennst eine Kopie der aktuellen Seite. Löschen entfernt nach Rückfrage die gewählte Daten-Timeline; Main und Hilfsseiten bleiben geschützt. Blattauswahl, Bild einfügen und Spezialmodus bedienst du unverändert. Die grünen/roten Pfeile der ersten beiden Schaltflächen sind vorläufig.
-
-Timeline übertragen zeigt den grünen Pfeil nach oben, Timeline abrufen den roten Pfeil nach unten. Die Symbole stammen aus der gelieferten Datei Buttons_TL.png; ihre Größe folgt der Einstellung Icon Größe.
-
-Das Kamera-Plus-Icon Bild einfügen öffnet die Dateiauswahl. Die Bildreihe beginnt unter Spalte 2; weitere Bilder folgen rechts mit Abstand. Rechtsklick auf ein Bild: Bild ersetzen öffnet die Dateiauswahl und behält den Platz; Bild löschen fragt nach und entfernt nur dieses Bild. Die anderen Bilder rücken nach. Die Bilddateien bleiben erhalten.
-
-Das Kamera-Plus steht ohne Beschriftung unter der LED-Tabelle: zunächst mittig unter Spalte 2, danach rechts hinter dem zuletzt eingefügten Bild. Klicke dort, um das nächste Bild einzufügen. Nach dem Löschen rückt das Icon mit der Bildreihe zurück.
-
-Die Blattreiter unten folgen der Originaleinstellung zur Anzeige versteckter Tabellen.
-
-Bilder unter der Timeline sind jeweils eine Schrittspalte breit. Die Höhe passt sich proportional an. Das gilt auch für vorhandene Bilder; die Originaldateien und gespeicherten Maße bleiben erhalten.
-
-Wähle die Timeline über die Blattreiter unten, wie im Programmgenerator. Welche Blätter sichtbar sind, folgt der vorhandenen Einstellung zum Ein-/Ausblenden. Der Spezialmodus-Button und der Löschbereich unter Optionen entfallen; zum Löschen einer Timeline dient die Werkzeugleiste, für einzelne Bilder das Rechtsklickmenü.
-
-Rechtsklick auf einen Timeline-Reiter öffnet Umbenennen, Duplizieren, Verschieben, Timeline verstecken, Versteckte Timelines und Reiterfarbe. Mindestens eine Timeline bleibt sichtbar. Die Anzahl versteckter Timelines steht im Menü; im Dialog kannst du sie wieder einblenden. Spaltenbreiten übertragen ist hier nicht enthalten.
-
-Öffne Beschreibung und klicke Beschreibung bearbeiten. Speichern übernimmt den Text, Abbrechen verwirft den Entwurf. Die Beschreibung wird mit der Timeline gespeichert. Main und interne Hilfsseiten bleiben nur lesbar.
-
-Ab Basis 6.13 bleibt Timeline Editor die ursprüngliche Tabellenansicht. Unser angebundener neuer Editor steht in Timeline Editor2. Schalte ihn bei Bedarf unter Programm Einstellungen → Spezialeinstellungen → Timeline Editor2 anzeigen ein; im Anfänger-Modus bleibt er ausgeblendet. Beide Editoren verwenden dieselben gespeicherten Timeline-Blätter.
 
 ## Schnellstart für Eilige
 

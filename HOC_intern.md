@@ -1,85 +1,7 @@
-Datei-Version: 1.212 (2026-12-06) - HOC_intern.md
-Stand: Version 6.13
+Datei-Version: 1.208 (2026-12-07) - HOC_intern.md
+Stand: Version 6.20
 
 # webMobaLedLib: History of Change (intern, ausführlich)
-
-## Timeline-Branch für GitHub aktualisiert (2026-12-06)
-
-Aktueller Stand auf Basis Original 6.13: Zellmenü und RGB-Farbauswahl, H/S/V-Kennzeichnung mit Zahlenwerten, gemeinsame HSV-Dreiecke und Farbverläufe, ausgeblendete Nullwerte, unmittelbare RGB/HSV-Umschaltung sowie Direktübertragung über die vorhandene Setup-Funktion mit WLAN/USB-Auswahl. Die Änderungen sind auf Windows und Linux-VM installiert. Die zuvor als lokale Tests bezeichneten Einträge dokumentieren die Entwicklungsschritte; dieser Stand ist zur Veröffentlichung im Branch feature/timeline-editor-v37 bestimmt.
-
-| Datei | Version | Änderung |
-|---|---|---|
-| _web/timeline_editor.py | 1.07 | HSV-Grafik, Nullwerte und sofortige Modusumschaltung |
-| _web/timeline_cells.py | 1.01 | Zellmenü, RGB-Werte und stabile Grafikaktualisierung |
-| _web/web_form_exchange.py | 1.06 | Direkter Export mit anschließender gemeinsamer Übertragung |
-| webmobaledlib.py | 6.21 | Einbindung und Mindestversionen; zentrale VERSION bleibt 6.13 |
-| test_timeline_cells.py | 1.04 | HSV-Darstellung und Reihenfolge der Umschaltung |
-| test_timeline_transfer.py | 1.00 | Erfolgreicher Export, Fehlerfälle und gemeinsame Transferfunktion |
-
-Validierung: 62 Timeline-/Ansichtstests auf Windows und 87 kombinierte Timeline-/M08-Tests auf der Linux-VM erfolgreich. Im Testbrowser wurden Zellmenü, RGB-Farbauswahl, HSV-Beschriftung und -Grafik sowie beide Umschaltrichtungen geprüft. Hardware-Upload nicht ausgelöst. Die VM-eigenen M08-Erweiterungen bleiben auf der VM; sie werden nicht in diesen Timeline-Branch übernommen.
-
-
-## Linux-VM: alle bisherigen Timeline-Änderungen installiert (2026-12-06)
-
-Auch auf der Linux-VM sind jetzt Zellmenü, RGB-Farbauswahl, HSV-Beschriftung und Zahlen, gemeinsame HSV-Dreiecke und Farbverläufe, leere Nullwerte, unmittelbare RGB/HSV-Umschaltung sowie die direkte Übertragung über den normalen Setup-Weg mit WLAN/USB-Auswahl installiert. Tabellen und Einstellungen im Benutzer-Datenordner wurden nicht ersetzt. Das VM-Hauptprogramm wurde konfliktfrei mit den vorhandenen M08-Anpassungen zusammengeführt; proggen/M08_ARDUINO.py blieb nach Hashprüfung unverändert auf 1.47.
-
-Geprüft auf der VM: 87 Timeline-/M08-Tests erfolgreich, Release-Prüfliste in Ordnung, Dienst mobaledlib-web.service aktiv und HTTP 200 auf Port 8080. Vorherige Programmdateien sind außerhalb der Installation gesichert. Installierte Komponenten: webmobaledlib.py 6.21, timeline_editor.py 1.07, timeline_cells.py 1.01, web_form_exchange.py 1.06; zentrale Version weiterhin 6.13. Hardware-Upload nicht ausgelöst. Browser auf der VM-Oberfläche neu laden. Keine Veröffentlichung auf GitHub.
-
-
-## Lokaler PC-Fix: Timeline direkt per WLAN oder USB übertragen (2026-12-06)
-
-Der Haken „gleich zur LichtMaschine schicken“ führte bisher innerhalb des ursprünglichen Export-Rückrufs direkt zur Header-Erstellung und USB-Prüfung. Das Web-Hinweisband exportiert jetzt zunächst ohne diesen Direktaufruf. Nur nach erfolgreichem Rückruf und abgeschlossener Zielzeilenauswahl ruft es die vorhandene Funktion „Setup übertragen“ auf. Damit gelten dieselbe ESP32-WLAN/USB-Auswahl, dieselben Geräteeinstellungen und dasselbe Wiederverbinden wie beim normalen Übertragen. Kein zusätzlicher Compiler- oder Uploadweg. Nano und Pico verwenden weiterhin ihren normalen USB-Weg; ESP32 bietet WLAN nach den bestehenden WLAN-/OTA-Einstellungen an.
-
-Ohne Haken erfolgt nur der Export. Ungültige Auswahl und Exportfehler starten keinen Upload. Aufrufer ohne neue optionale Transferfunktion behalten das bisherige Verhalten. Komponenten: web_form_exchange.py 1.06, webmobaledlib.py 6.21 (zentrale VERSION 6.13), test_timeline_transfer.py 1.00. Automatisierte Tests prüfen Aufrufreihenfolge, deaktivierten Haken, ungültige Auswahl, Fehler und alte Aufrufer. Hardwareübertragung wurde nicht ausgelöst. Nur auf dem PC installiert; kein GitHub-Push und keine VM-Änderung. Nach Neustart: Timeline übertragen, Zielzeile wählen, Haken setzen und bei eingerichtetem ESP32 WLAN/USB-Auswahl kontrollieren; Abbrechen darf keine USB-Prüfung starten.
-
-
-## Lokaler PC-Fix: RGB/HSV sofort aktualisieren (2026-12-06)
-
-Der Moduswechsel speichert zuerst den neuen Zustand und wartet anschließend nacheinander auf Ergebnis- und Tabellenaktualisierung. Dadurch wird der Tabellenaufbau nicht nur im Hintergrund angestoßen. Es ist kein anschließender Klick in eine Werte-Zelle erforderlich. Zahlen, Kanalbeschriftungen und Grafik wechseln gemeinsam. Komponenten: timeline_editor.py 1.07, webmobaledlib.py 6.20 (zentrale VERSION weiter 6.13), test_timeline_cells.py 1.04.
-
-57 Tests erfolgreich, einschließlich beider Umschaltrichtungen und Reihenfolge der Aktualisierung. Im Windows-Testbrowser RGB → HSV und HSV → RGB ohne Zellbearbeitung geprüft: H/S/V-Zeilen und Zahlen erscheinen bzw. verschwinden; gespeicherte x-Werte bleiben erhalten. Nur lokal auf dem PC installiert. Anwendung neu starten und Browser neu laden.
-
-
-## Lokaler PC-Test: HSV-Nullwerte ausblenden (2026-12-06)
-
-Nullwerte erscheinen in der HSV-Tabelle als leere Zellen. Die internen Werte und die Farbberechnung bleiben erhalten; Werte ungleich 0 bleiben sichtbar. Komponenten: timeline_editor.py 1.06, webmobaledlib.py 6.19, zentrale VERSION weiter 6.13. Nur lokal auf dem PC installiert. Prüfen: HSV aktivieren, leere/0-Zellen bleiben leer und x erscheint weiterhin als Höchstwert.
-
-
-## Lokaler PC-Test: HSV-Grafik im bisherigen Dreiecksdesign (2026-12-06)
-
-Die HSV-Mischfarbe erscheint jetzt gemeinsam über drei Kanalzeilen, unabhängig von der RGB-Darstellung zusammen/separat. Bei weichen Übergängen werden Höhe und Dreiecksform aus den V-Werten des vorherigen und aktuellen Schritts gebildet; die Farbe verläuft zwischen den beiden Mischfarben. Am Sequenzbeginn beginnt die Rampe bei 0. „Vom aktuellen Wert beginnen“ ergänzt dort das symbolische graue Startdreieck. Ohne weichen Übergang zeigt die Grafik einen konstanten Füllstand. H/S/V-Zahlen, Kanalnamen und gespeicherte Werte bleiben erhalten.
-
-Komponenten: timeline_editor.py 1.05, webmobaledlib.py 6.18; zentrale VERSION bleibt 6.13. 56 automatisierte Tests erfolgreich. Browserprüfung: gemeinsame Grafik über drei Zeilen, graues Startdreieck, V von 0 auf 255 mit ansteigender Rampe und Farbverlauf, editierbare Werte darüber. Standard-HSV-Farbvorschau bleibt eine Annäherung an die FastLED-Hardwarekennlinie. Nur auf dem Windows-PC installiert; keine Veröffentlichung auf GitHub und keine VM-Installation.
-
-Zum Testen Anwendung neu starten, Browser neu laden, HSV und grafische Anzeige einschalten sowie „Weicher Übergang“ aktivieren. V-Werte benachbarter Schritte verändern und steigende/fallende Dreiecke kontrollieren.
-
-
-## HSV-Anzeige im Timeline Editor2 (2026-12-06)
-
-Bei „HSV-Werte statt RGB-Werte verwenden: Ein“ steht an jeder Kanalnummer H (Farbton), S (Sättigung) oder V (Helligkeit). Vorhandene Kanalnamen bleiben erhalten. Die Wertefelder zeigen Zahlen: x erscheint als Höchstwert der eingestellten Bitauflösung, leere Werte als 0. Das Umschalten allein ändert diese gespeicherten Werte nicht.
-
-Bei eingeschalteter grafischer Anzeige zeigt jede vollständige HSV-Gruppe die resultierende Farbe als Hintergrund und Farbstreifen; der Hinweis nennt H/S/V auf 0–255 skaliert. Unvollständige Gruppen erhalten keine Mischung. Die Vorschau verwendet Standard-HSV (colorsys), sie ist eine Orientierung und bildet die FastLED-Regenbogenkennlinie der Hardware nicht exakt nach. Die RGB-Farbauswahl bleibt im HSV-Modus deaktiviert. Zur RGB-Ansicht zurückschalten stellt die bisherige Darstellung wieder her.
-
-Komponenten: timeline_editor.py 1.04, webmobaledlib.py 6.17 (zentrale VERSION bleibt 6.13), test_timeline_cells.py 1.02; neue Texte in sieben Sprachen. 55 automatisierte Tests erfolgreich. Browserprüfung: HSV einschalten, H/S/V-Beschriftung, Zahlen statt x und Farbstreifen sichtbar. Hardwarevergleich nicht ausgeführt. Nach Installation Anwendung neu starten und Browser neu laden.
-
-
-## Korrektur: LED-Farbdialog nach Fokuswechsel (2026-12-06)
-
-Beim Verlassen einer Werte-Zelle wurde die gesamte Tabelle samt Kontextmenüs gelöscht. Jetzt werden nur die vorhandenen Grafikflächen aktualisiert, sodass der Menüaufruf erhalten bleibt. Komponenten: timeline_editor.py 1.03, timeline_cells.py 1.01, webmobaledlib.py 6.16; zentrale Version weiterhin 6.13.
-
-Geprüft: 53 automatisierte Tests; im isolierten Windows-Testbrowser eine Zelle bearbeiten, auf einer anderen rechts klicken, LED-Farbe wählen, Dialog öffnen und Rot übernehmen (255/leer/leer, leere Werte entsprechen 0). Firefox am Benutzer-PC war durch die Browserzugriffsbeschränkung nicht direkt prüfbar. Anwendung nach Installation neu starten.
-
-
-## Timeline Editor2: Zellmenü und RGB-Farbauswahl (2026-12-06)
-
-Rechtsklick auf eine Werte-Zelle bietet wieder Zelle bearbeiten, Kopieren, Ausschneiden, Einfügen, Löschen und LED-Farbe wählen. Die Farbe schreibt die drei RGB-Kanäle im gewählten Schritt; bei 4 Bit ergibt Weiß 15/15/15. Die Anzeige zusammen/separat ändert daran nichts. Vollständige RGB-Gruppen werden anhand des Startkanals bestimmt; im HSV-Modus ist die RGB-Farbauswahl deaktiviert. Kanalbezeichnungen behalten ihre getrennte Zeilenfarbe.
-
-Technik: timeline_editor.py 1.02, neues timeline_cells.py 1.00, webmobaledlib.py Komponente 6.15 mit Mindestversionen; zentrale VERSION bleibt 6.13. Vier neue Texte sind in allen sieben Sprachen enthalten. Ein Fokuswechsel beim Menüöffnen wird vermieden. Zwischenablage unterstützt tabulatorgetrennte Blöcke und intern kopierte Werte als Rückfall. Rückgängig/Wiederholen berücksichtigt Menüänderungen.
-
-Geprüft: 52 automatisierte Tests einschließlich Bitauflösung 1–8, RGB-Gruppen, HSV-Schutz, Einfügen, Undo/Redo, Originalberechnung und PCF-Speichern/Laden. Im isolierten Windows-Browser: alle sechs Menüeinträge, Farbdialog und Weiß als 255/255/255 bei 8 Bit. Hardware und externe Systemzwischenablage auf weiteren Plattformen wurden nicht geprüft.
-
-Prüfschritte: Werte-Zelle rechts anklicken; Weiß wählen und drei passende Kanalwerte kontrollieren; mit 16 Helligkeitswerten 15/15/15 erwarten; Speichern und neu laden; Kopieren, Ausschneiden, Einfügen und Löschen prüfen. Nach Installation Anwendung neu starten und Browser neu laden.
-
 
 Gilt ab Version 1.39. Frühere Versionen sind nicht erfasst. Basis der Versionsnummer ist `VERSION` in `webmobaledlib.py`.
 Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Datei, Version, Änderung). Neueste Version oben.
@@ -87,229 +9,108 @@ Pfade beziehen sich auf den Ordner `python`.
 
 ---
 
-## Timeline-Beitrag auf Original 6.13 aktualisiert (2026-12-06)
+## 6.20 (2026-12-07): Fehler Harold: Ziehen auf der Zeilennummer erst nach einem Klick
 
-Basis ist origin/main 8fc9472 (V3.6.0-6.13) samt offiziellen Release-Dateien. Die neuen Originalfunktionen 6.06 bis 6.13 bleiben erhalten: Paketbindung, Ansicht-Knopf, zusätzlicher Timeline-Testreiter mit Einstellung, Zeilen einfügen, Rückgängig/Wiederholen und Neuberechnung der Start-LED/Testtasten. Der bisherige Timeline-Beitrag und die neuen Original-HOCs wurden zusammengeführt, keine Änderung am zentralen VERSION-Wert 6.13.
+Harold: Nach dem Öffnen einer Tabelle wird beim Ziehen auf der Zeilennummer nur die Markierung bewegt. Erst nachdem man einmal eine Zelle oder Zeile angeklickt hat, funktioniert das Ziehen.
 
-Die Integration folgt jetzt dem Original: Timeline Editor bleibt web_pattgen. Timeline Editor2 verwendet den vorhandenen optionalen Reiter patt2, ruft unseren angebundenen Editor direkt auf und teilt die vorhandene _PATT-Arbeitsmappe mit dem Original. Der Reiter wird weiterhin über ShowTimelineEditor2 gesteuert und im Anfänger-Modus ausgeblendet. Beim Wiederöffnen wird der Editor aufgefrischt. Die eigenständige Originaldemo /timeline2 samt Paket _web.timeline2 bleibt erhalten.
+Ursache: `mllRowDragApi` und `mllGetApi` holen die Grid-API über die Element-ID von `.nicegui-aggrid` und entfernten dafür das Präfix `ng-` (NiceGUI 4). Unter NiceGUI 3 (Python 3.10) heißt das Element `c143`, die Zahl war damit ungültig und es blieb nur `window.mllApi`, das erst `mllCellFocused` beim ersten Klick setzt. Jetzt wird jedes Präfix aus Nicht-Ziffern entfernt. Das betrifft auch alle anderen Stellen mit `mllGetApi` (zum Beispiel Fokus nach Befehlen), die unter NiceGUI 3 bis zum ersten Klick ebenfalls auf die alte API angewiesen waren.
 
-Erhalten: Originalberechnung/ProgGen-Übernahme und -Abruf, Vorschau, Symbole, untere Blattreiter samt Kontextmenü und Farben, Bildreihe mit proportionaler Spaltenbreite und Einfüge-Icon, Bild ersetzen/löschen, Beschreibung bearbeiten, sieben Sprachen sowie Blattspeicherung. Gemeinsame Änderungen an web_pattgen und web_sheet_tabs bleiben optional; der alte Reiter behält seine Vorgaben. REQUIRED_FILES enthält die Laufzeit-Dateien des Beitrags.
-
-| Datei | Version | Änderung |
-|---|---|---|
-| webmobaledlib.py | 6.14 (Komponente; VERSION 6.13) | Originalstart, patt2-Anbindung, gemeinsamer Zustand, Mindestversionen |
-| _web/web_timeline2.py | 1.01 | Eingebetteter Editor bei Studio-Aufruf, Originaldemo als Rückfall |
-| _web/web_timeline.py | 1.10 | Auf 6.13 geprüfter Beitrag |
-| test_timeline_host.py | 1.00 | Studio-Parameter und erhaltener Demoaufruf |
-| csv/Web_Languages.csv | Katalog | Original- und Timeline-Texte zusammengeführt |
-| install/ANLEITUNG_Installation.md | 6.17 | Basis 6.13 und neuer Reiter |
-| install/BETATEST_Checkliste.md | 4.86 | Beide Editoren und gemeinsame Daten prüfen |
-| TIMELINE_V37.md | 1.10 | Neuer Basis-/Integrationsstand |
-| HOC_intern.md / HOC_Anwender.md | 1.203 / 1.208 | Original- und Feature-Historie erhalten |
-
-Geprüft: 46 Tests unter Windows/NiceGUI 4.1.0, zusätzlich der originale test_timeline2-Selbsttest (8 Bitpack-Referenzen, 10 Goto-Fälle, Zeiten, Spalten und Undo/Redo). Vollständiger Studio-Start im Browser: beide Reiter vorhanden, ursprüngliche Tabellenansicht unverändert; Änderung des Makronamens in Timeline Editor2 erscheint im Originaleditor einschließlich neu berechnetem Pattern. Nach Installation unter Windows ebenfalls 46 Tests erfolgreich. Unter Debian/NiceGUI 4.1.0 bestehen 71 kombinierte Timeline-/M08-Tests und der originale Timeline2-Selbsttest. Syntax und Installationsprüflisten sind in Ordnung; VM-Dienst aktiv und HTTP 200.
-
-Die Windows-Basis war bereits 6.13. Die VM war noch 6.05 plus M08; die neuen Originaldateien wurden nach Sicherung eingespielt und die bestehende M08-Anbindung per Dreiwegevergleich ohne Konflikte erhalten. Der lokale M08-Test erwartet die aktuelle Programmversion statt fest 6.05; der M08-Laufzeitcode blieb unverändert. M08 bleibt vom Timeline-Branch getrennt. Keine neuen UI-Texte oder Firmwareänderungen. Nicht erneut geprüft: Hardware, kompletter Upload, Touch/iPad und alle Sammlungen. Kein vollständiger Release.
-
-## Timeline: Reiter-Kontextmenü und Beschreibungseditor (2026-12-04)
-
-Rechtsklick auf einen Timeline-Reiter bietet Umbenennen, Duplizieren, nach links/rechts verschieben, Timeline verstecken, Versteckte Timelines mit Anzahl sowie Reiterfarbe mit Palette, eigener Farbe und Zurücksetzen. Spaltenbreiten übertragen ist nicht enthalten. Die Oberfläche verwendet web_sheet_tabs.build_tab und dessen Namens-/Farb-/Verschieberegeln. Das gemeinsame Modul erhält nur optionale Beschriftungen; ohne diese bleiben Texte und Verhalten im Programmgenerator erhalten.
-
-Die Aktionen arbeiten auf der angeklickten Timeline, auch wenn sie nicht aktiv ist. Main und interne Blätter bleiben gegen Umbenennen geschützt; interne Blätter werden nicht dupliziert oder versteckt. Mindestens eine Timeline bleibt sichtbar. Beim Verstecken der aktiven Timeline wird eine verbleibende gewählt. Ausgeblendete Timelines lassen sich per Häkchendialog wieder anzeigen. Kopien verwenden die originale Copy-/setData-Schnittstelle samt Zellen, Farben, Formen und persistenten Beschreibungs-/Bilddaten; Kopien sind sichtbar. Umbenennen, Reihenfolge, Farben und user_hidden verwenden die originale Arbeitsmappen-Speicherung.
-
-Beschreibung zeigt einen lesbaren Text und einen sichtbaren Knopf Beschreibung bearbeiten. Der Dialog bietet Speichern und Abbrechen, schreibt über die originale set_description-Funktion und prüft das ursprünglich gewählte Blatt. Main und Hilfsseiten bleiben wie im Original nur lesbar.
-
-Beim Browsertest wurde ein Fehler im Lebenszyklus gefunden: Ein Kontextmenü wurde beim Neuaufbau der Reiter entfernt, bevor show seine JavaScript-Aufrufe abgeschlossen hatte. show arbeitet jetzt im dauerhaften Timeline-Frame. Reiterfarben bekommen zudem die originalen Farb-/Kontrastregeln mit eigener Timeline-Klasse, damit sie auch außerhalb der vollständigen Programmseite sichtbar sind.
+Geprüft im Cloud-Browser (ganze App): mit NiceGUI 3.19 vorher nachgestellt (API nicht gefunden), nachher markiert Ziehen gleich nach dem Öffnen 5 Zeilen, auch nach Wechsel auf Selectrix; mit NiceGUI 4.1 weiter alle Prüfungen aus 6.19 in Ordnung.
 
 | Datei | Version | Änderung |
 |---|---|---|
-| _web/web_timeline.py | 1.09 | Menü-Mixin, Beschreibungsdialog, stabiler UI-Kontext und Reiterfarben |
-| _web/timeline_tabs.py | 1.00 | Timeline-Aktionen mit Originalfunktionen |
-| _web/web_sheet_tabs.py | 1.06 | Optionale Begriffe für Timeline, Originalvorgaben erhalten |
-| test_timeline_tabs.py | 1.00 | Sechs Tests mit echter Arbeitsmappe und echtem Übersetzer |
-| csv/Web_Languages.csv | Katalog | Zwölf Texte DE/EN/NL/FR/IT/ES/DA |
-| install/ANLEITUNG_Installation.md | 6.16 | Kontextmenü und Beschreibung bearbeiten |
-| install/BETATEST_Checkliste.md | 4.85 | Aktionen und Beschreibung mit Speichern/Abbrechen prüfen |
-| TIMELINE_V37.md | 1.09 | Bedienung und Prüfstand |
-| HOC_intern.md / HOC_Anwender.md | 1.202 / 1.207 | Beitrag dokumentiert |
+| `webmobaledlib.py` | 6.20 | Element-ID für NiceGUI 3 und 4 (mllGetApi, mllRowDragApi), VERSION, History |
+| install/BETATEST_Checkliste.md | 4.77 | Release 6.20: Punkte 495 bis 498 (6.14 bis 6.20) |
+| install/ANLEITUNG_Installation.md | 6.20 | Release 6.20: Kopfzeile |
 
-Geprüft: 40 Timeline-Tests unter Windows und Debian erfolgreich. Original-Arbeitsmappe: Duplikate mit Werten, Farben und Bildern, unabhängige Zellwerte, abgewiesene Namen ohne neue Blätter, Umbenennen/Blattsuche, Reihenfolge, Reiterfarbe, Verstecken der aktiven und Schutz der letzten sichtbaren Timeline. Zwölf neue Texte mit echtem Übersetzer in sieben Sprachen. Browser mit isolierten Daten: Kontextmenü ohne Spaltenbreiten, Umbenennen, Beschreibung ändern/speichern, Verstecken/Wiedereinblenden sowie rote Reiterfarbe sichtbar; nach Kontextkorrektur kein Fehler im Serverprotokoll.
+## 6.19 (2026-12-07): Wunsch Harold: mehrere Zeilen mit der Maus markieren
 
-Nicht vollständig geprüft: Neustart-Rundlauf sämtlicher Reitermetadaten, freier Farbdialog, alle Sprachen im Browser, Touch/iPad und parallele Clients. Keine Firmware- oder M08-Änderungen. Syntax und Prüflisten sind in Ordnung. Nach Installation bestehen unter Windows und Debian erneut jeweils alle 40 Timeline-Tests; M08 bleibt unverändert, der VM-Dienst ist erreichbar.
+Harold: Mehrere Zeilen wie in Excel markieren: Maus auf die erste Zeile, linke Maustaste drücken, bis zur letzten gewünschten Zeile ziehen und loslassen.
 
-## Timeline: Blattreiter unten und Bedienung bereinigt (2026-12-04)
+AG Grid Community kann das nicht selbst (Bereichsauswahl gibt es nur in Enterprise). Neu ist `JS_ROW_DRAG` (Kopf der Seite): Drücken der linken Maustaste auf der Zeilennummer (Spalte `_rn`, ohne Strg, Umschalt, Alt) merkt die Zeile; beim Ziehen markiert der Browser alle Zeilen von dort bis zur Zeile unter der Maus (auch nach oben) mit `setNodesSelected(..., source: 'mllRowDrag')`. Am oberen und unteren Rand der Datenzeilen rollt die Tabelle mit. Beim Loslassen kommt einmal `mll_row_drag` mit den Zeilen an den Server; `on_row_drag` setzt die Auswahl im Blatt wie ein Klick auf die Zeilennummer (aktive Zelle = erste Zelle der obersten Zeile), die Grafik folgt, das Auswahlereignis läuft. `on_selection_changed` übergeht die Zwischenstände mit der Quelle `mllRowDrag`. Der Klick, den der Browser nach dem Ziehen eventuell noch auslöst, wird 300 ms lang verworfen. Nur auf der Zeilennummer, damit Zellbearbeitung, Testtasten und Symbolklick unverändert bleiben. AG Grid 35 (NiceGUI 4) hat einen neuen DOM-Aufbau (`.ag-grid-viewport` mit Kopf und angehefteten Zeilen darin); der Code kennt auch den alten (`.ag-body-viewport`, NiceGUI 3 für Python 3.10).
 
-Die Auswahl oben links entfällt. Unter dem scrollbaren Timeline-Inhalt stehen nun die originalen Blattreiter mit sheet-tabs-Stil und Original-Blattwechsel. Neue, geladene und gelöschte Seiten aktualisieren dieselbe Reiterleiste. Die feste Hilfsblatt-Ausblendung von 1.06 wurde auf Wunsch zurückgenommen: sichtbare Namen folgen wieder der Originalfunktion und ShowHiddentables. Die Schutzprüfung vor dem Einlesen eines Hilfsblatts bleibt erhalten; Hilfsdaten werden nicht als Timeline interpretiert.
-
-Der Button Spezialmodus entfällt im Timeline-Editor. Optionen enthält weiterhin Beispiele laden und eigene Dateien laden/speichern, aber keinen Bereich Löschen und keine drei Löschknöpfe mehr. Das Original web_pattgen erhält dafür nur die optionale options_allow_delete-Abfrage mit Vorgabe True; TimelineView setzt False. Timeline löschen in der Werkzeugleiste und Bild löschen/ersetzen im Kontextmenü bleiben erhalten. Keine Duplizierung des Original-Optionsdialogs.
+Geprüft im Cloud-Browser (ganze App, NiceGUI 4.1, Reiter Program Generator): Ziehen von Zeile 6 bis 11 markiert 6 Zeilen, von unten nach oben ebenso, Ziehen über den unteren Rand rollt mit (16 Zeilen), Einzelklick markiert danach wieder eine Zeile, Kopieren liefert alle Zeilen, „Zeilen duplizieren“ nach Ziehen über Zeile 3 bis 4 dupliziert beide. Nicht geprüft: NiceGUI 3 (Python 3.10), iPad (Touch rollt weiter, kein Markieren per Ziehen). Tests: dieselben 8 Tests scheitern im Cloud-Container auch ohne die Änderung.
 
 | Datei | Version | Änderung |
 |---|---|---|
-| _web/web_timeline.py | 1.08 | Untere Reiter, Original-Sichtbarkeit, Spezialmodus entfernt |
-| _web/web_pattgen.py | 1.26 | Löschbereich optional; Originalvorgabe unverändert |
-| test_timeline_toolbar.py | 1.03 | Sichtbarkeit nach Einstellung und Schutz vor Hilfsdaten |
-| install/ANLEITUNG_Installation.md | 6.15 | Bedienung über untere Reiter und bereinigte Optionen |
-| install/BETATEST_Checkliste.md | 4.84 | Blattwechsel, Einstellungen und entfernte Knöpfe prüfen |
-| TIMELINE_V37.md | 1.08 | Endgültiger Bedienungsstand |
-| HOC_intern.md / HOC_Anwender.md | 1.201 / 1.206 | Beitrag dokumentiert |
+| `webmobaledlib.py` | 6.19 | JS_ROW_DRAG, on_row_drag, on_selection_changed übergeht Quelle mllRowDrag, VERSION, History |
 
-Geprüft: 34 Timeline-Tests unter Windows erfolgreich. Browser mit isolierten Daten: untere Reiter, Neue Timeline, Wechsel Main_1/Main, Optionen ohne Löschbereich, kein Spezialmodus-Button. Syntax und Prüflisten werden bei Installation geprüft. Nicht erneut geprüft: alle Sprachen/Darstellungsmodi, Touch und viele Blattreiter. Keine neuen UI-Texte, Symbole, Fachlogik- oder M08-Änderungen.
+## 6.18 (2026-12-07): Fehler Harold: Zeilen duplizieren kopiert in das falsche Blatt
 
-## Timeline: Bilder proportional auf Spaltenbreite (2026-12-04)
+Harold: Der Knopf „Zeilen duplizieren“ kopiert die Zeile immer in die Tabelle, in der zuerst dupliziert wurde, nicht in die eigene.
 
-Die bisherige Anzeige übernahm die gespeicherten Bildmaße. picture_layout skaliert jetzt jede Bildbreite auf die Schrittspaltenbreite (derzeit 66 Pixel) und die Höhe im selben Verhältnis. Zentrierung unter Spalten 2, 4, 6 usw., Bildreihenfolge und das nachfolgende Kamera-Plus bleiben erhalten. Nur die Darstellung ändert sich: Bilddateien und gespeicherte Maße werden nicht überschrieben; vorhandene Bilder benötigen keinen Neuimport.
+Ursache: `M23.Proc_Copy_Row` schreibt die Kopie mit `P01.RowDict["von:bis"] = Werte`. `RowDict` ist ein einziges Objekt auf Modulebene von `XLA_Application` (`CRowDict()` ohne Blatt). `CRowDict.__setitem__` setzte beim ersten Aufruf `self.ws = ActiveSheet` und nahm danach immer dieses Blatt. Die Leerzeilen wurden im richtigen Blatt eingefügt (`Rows(...).Insert` nutzt das aktive Blatt), die Werte landeten im ersten Blatt. Behoben: ohne festes Blatt wird bei jedem Zugriff das aktuell aktive Blatt genommen. `CSheetsDict` hatte dasselbe Muster (Arbeitsmappe des ersten aktiven Blatts): `Workbook.SheetsDict` bekommt jetzt die eigene Arbeitsmappe (`CSheetsDict(workbook=self)`), sonst gilt das aktuell aktive Blatt.
+
+Geprüft im Cloud-Browser (ganze App, Reiter Program Generator): Zeile 3 in DCC, dann in Examples, dann in CAN dupliziert. Ohne Korrektur bekamen Examples und CAN nur eine Leerzeile, mit Korrektur hat jedes Blatt (auch Selectrix) seine eigene Kopie. Tests: `test_timeline_v37.py` lief mit einer ersten Fassung nicht (die Pattern-Arbeitsmappe fand das Blatt Main nicht), mit der endgültigen Fassung OK. 8 Tests (u. a. test_hardware_type, test_servo_slider) scheitern im Cloud-Container auch ohne diese Änderung.
 
 | Datei | Version | Änderung |
 |---|---|---|
-| _web/web_timeline.py | 1.07 | Proportionale Skalierung im Anzeige-Payload |
-| test_timeline_v37.py | 1.02 | Breite, Seitenverhältnis und unveränderte Quelldaten prüfen |
-| install/ANLEITUNG_Installation.md | 6.14 | Bildbreite erklärt |
-| install/BETATEST_Checkliste.md | 4.83 | Hoch-/Querformat und bestehende Bilder prüfen |
-| TIMELINE_V37.md | 1.07 | Anzeigeänderung dokumentiert |
-| HOC_intern.md / HOC_Anwender.md | 1.200 / 1.205 | Beitrag dokumentiert |
+| `ExcelAPI/XLA_Application.py` | 1.26 | CRowDict ohne festgehaltenes Blatt, CSheetsDict mit eigener Arbeitsmappe, Kopf |
+| `webmobaledlib.py` | 6.18 | VERSION, REQUIRED_FILES (XLA_Application 1.26), History |
 
-Geprüft: 34 Timeline-Tests unter Windows erfolgreich; der angepasste Test prüft Standardbreite 66, abweichende Breite 80, Seitenverhältnis und unveränderte Quelldaten. Syntax und Prüflisten werden bei Installation geprüft. Nicht erneut geprüft: alle Bildformate und Browserdarstellung, Touch. Keine neuen UI-Texte, Symbole, Fachlogik- oder M08-Änderungen.
+## 6.17 (2026-12-07): Wunsch Harold: History im Dateikopf von webmobaledlib.py sortiert
 
-## Timeline: interne Hilfsblätter nicht anbieten (2026-12-04)
+Die History of Change im Kopf von `webmobaledlib.py` lag in Blöcken durcheinander (nach 1.80 folgte 5.39, nach 6.16 kam 5.73 abwärts bis 5.19, dann 1.79 abwärts bis 1.69, und weitere absteigende Blöcke zwischen 4.10 und 5.18). Alle 481 Einträge sind jetzt aufsteigend nach Version sortiert (wie überwiegend in der Datei üblich, neueste unten). Sortiert wurde stabil: Text jeder Zeile unverändert, keine Zeile entfernt oder ergänzt (per Skript geprüft: gleiche Zeilenmenge vorher und nachher). Keine Code-Änderung.
 
-Ursache: Die geerbte Blattauswahl beachtet ShowHiddentables und ergänzt das aktive Blatt immer. Bei eingeschalteter Anzeige wurden dadurch PG-Temp, Languages, Goto_Activation_Entries, Special_Mode_Dlg, Par_Description und Named_Ranges angeboten. Die Timeline interpretiert diese fremden Tabellen als Pattern-Daten; das führt unter anderem zum int-Konvertierungsfehler beim Hilfetext für Goto.
-
-Die Timeline verwendet jetzt die originale data_sheets-Erkennung plus Main, unabhängig von ShowHiddentables. Die Originaldaten und die globale Einstellung bleiben erhalten. Eine veraltete Auswahl wird vor Aktivierung abgefangen; show, goto_sheet und reload_editor wechseln bei einem Hilfsblatt zum ersten Datenblatt bzw. Main. Das Original web_pattgen bleibt unverändert.
+Gefunden, aber nicht geändert:
+- Versionsnummer doppelt vergeben: 1.63 (Balken nach Neustart / Stufe 3b), 2.87 (zwei Einträge Makroauswahl), 5.50 (Anschluss als negative Zahl / Issue 77). Beide Einträge bleiben in der ursprünglichen Reihenfolge.
+- 5.62 trägt das Datum 2026-11-27, 5.61 das Datum 2026-11-28.
+- Keine Lücken in der Nummerierung von 1.39 bis 6.17.
 
 | Datei | Version | Änderung |
 |---|---|---|
-| _web/web_timeline.py | 1.06 | Auswahl filtern und ungültige Ziele abfangen |
-| test_timeline_toolbar.py | 1.02 | Drei Regressionstests für Hilfsblätter und veraltete Auswahl |
-| install/ANLEITUNG_Installation.md | 6.13 | Auswahl enthält nur Timeline-Blätter und Main |
-| install/BETATEST_Checkliste.md | 4.82 | Verhalten bei ShowHiddentables prüfen |
-| TIMELINE_V37.md | 1.06 | Blattauswahl dokumentiert |
-| HOC_intern.md / HOC_Anwender.md | 1.199 / 1.204 | Fehler und Korrektur dokumentiert |
+| `webmobaledlib.py` | 6.17 | History of Change aufsteigend sortiert, VERSION, Kopf |
 
-Geprüft: 34 Timeline-Tests unter Windows erfolgreich, einschließlich echter Arbeitsmappe und Auswahlmethoden mit eingeschalteter ShowHiddentables-Einstellung. Syntax und Prüflisten werden bei Installation geprüft. Nicht erneut geprüft: alle importierten Blattnamen, Browser-Auswahl und Touch. Keine neuen UI-Texte, Firmware- oder M08-Änderungen.
+## 6.16 (2026-12-07): Wunsch Harold: Symbol als Überschrift der Spalte Icon
 
-## Timeline: Einfüge-Icon folgt der Bildreihe (2026-12-04)
+Harold hat ein Symbol für die Überschrift der Spalte Icon geliefert (Icon_Icon.zip: 64 px und 200 px, weiß auf transparent). Die mitgeschickten Knopfsymbole Btn_Send_to_ARDUINO.png und Btn_Simulate.png sind byte-gleich mit denen aus 6.14 und daher nicht geändert.
 
-Präzisierung der Bedienung: Das Kamera-Plus ist kein Knopf in der oberen Werkzeugleiste. Es steht ohne sichtbare Beschriftung unter der LED-Tabelle, zunächst mittig unter Schrittspalte 2. Nach jedem eingefügten Bild steht es rechts hinter der Bildreihe an der nächsten freien Position, bei breiten Bildern mit mindestens 24 Pixel Abstand. Nach Löschen rückt es zurück; auch auf einer leeren Seite bleibt es sichtbar. Tooltip und zugänglicher Name sind weiterhin übersetzt.
+Spalte Icon (J, `M25.MacIcon_Col`): In `show()` bekommt die Überschriftenzeile (Zeile 2, `_r == 1`) in dieser Spalte statt des Textes das Bild `/mll_icons/Icon_Icon.png` (Feld `_img`, gezeichnet von `cell_renderer_js`, 18 px); der Tooltip bleibt. Die Spalte hat eine feste Anzeigebreite `icon_column_width(scale)` (18 px Symbol plus Rand), ist nicht verschiebbar in der Breite und hat die Klasse `mll-icon-col` (Rand 2 px, stärker als der einstellbare Zellrand `--mll-outer-margin` aus web_layout). Die im Blatt gespeicherte Spaltenbreite ändert sich nicht; `on_column_resized` übergeht die Spalte, damit Shapes nicht verschoben werden.
+
+Geprüft im Cloud-Browser (Reiter Program Generator, Blatt DCC): Überschrift J zeigt das Symbol (18 px), Spalte 26 px breit, Buchstabe J im Kopf sichtbar.
 
 | Datei | Version | Änderung |
 |---|---|---|
-| _web/web_timeline.py | 1.05 | Textfreies Einfüge-Icon am Ende der Bildreihe |
-| install/ANLEITUNG_Installation.md | 6.12 | Position des Icons erklärt |
-| install/BETATEST_Checkliste.md | 4.81 | Leere/belegte Bildreihe prüfen |
-| TIMELINE_V37.md | 1.05 | Präzisierte Bedienung |
-| HOC_intern.md / HOC_Anwender.md | 1.198 / 1.203 | Korrektur dokumentiert |
+| `icons/Icon_Icon.png` | – | neu: Symbol der Spalte Icon (64 × 64) |
+| `icons_gross/Icon_Icon.png` | – | neu: Symbol der Spalte Icon (200 × 200) |
+| `webmobaledlib.py` | 6.16 | ICON_HEADER_URL, icon_column_width, Spalte Icon in show(), CSS mll-icon-col, on_column_resized, VERSION, History |
 
-Geprüft: 31 Timeline-Tests unter Windows erfolgreich. Browser mit leerer Bildreihe: Icon ohne Beschriftung unter Spalte 2, kein Einfügeknopf oben, Einfügedialog und Abbrechen geprüft. Syntax und Prüfliste werden bei Installation geprüft. Nicht erneut geprüft: echter Datei-Upload im Browser, Touch und alle Bildgrößen. Keine neuen Texte, Bilddateien, Fachlogik- oder M08-Änderungen.
+## 6.15 (2026-12-07): Beitrag moosbewohner: angebundener Timeline Editor2 (PR 117)
 
-## Timeline: Bilder rechts anfügen und einzeln bearbeiten (2026-12-04)
+Pull Request 117 von moosbewohner (Branch feature/timeline-editor-v37, Basis 6.13) übernommen, aber nicht direkt gemergt: Er zählte die Dateiversion von webmobaledlib.py eigenständig 6.14 bis 6.21 (Konflikt mit 6.14), ließ VERSION auf 6.13 und schrieb Entwicklungsprotokolle in ANLEITUNG_Installation.md und BETATEST_Checkliste.md. Übernommen sind alle Programmdateien, Tests, Bilder und Texte; die Änderungen in webmobaledlib.py sind als 6.15 eingetragen. Nicht übernommen: TIMELINE_V37.md, die Protokolle in Anleitung und Checkliste, seine HOC-Einträge (hier zusammengefasst).
 
-Neue Bilder beginnen unter Schrittspalte 2 und folgen nach rechts. Breite Bilder bekommen mindestens 24 Pixel Abstand, damit sie sich nicht überdecken. Ein Rechtsklick bietet Bild ersetzen und Bild löschen. Ersetzen verwendet den ursprünglichen Upload und behält die Position in der Reihe; Abbrechen oder ein ungültiges Ersatzbild lässt das Original bestehen. Löschen fragt nach und entfernt nur die gewählte Bildinstanz; die Bilddatei bleibt erhalten. Folgende Bilder rücken auf. Das Kamera-Plus-Icon ersetzt den Textknopf Bild einfügen.
+Inhalt: Der Reiter Timeline Editor2 (patt2, weiter nur mit ShowTimelineEditor2) zeigt nicht mehr die iframe-Demo, sondern `web_timeline.TimelineView`, angebunden an dieselbe Pattern-Arbeitsmappe wie der Reiter Timeline Editor (`_PATT["page"]`, Auffrischen beim Wechsel auf den Reiter). Editor-Kern `timeline_editor.py` (Timeline v37), Umsetzung Tabelle ↔ Editor `timeline_bridge.py`, Zellmenü und RGB-Farbauswahl `timeline_cells.py`, HSV-Anzeige mit Dreiecken und Farbverlauf, sofortige RGB/HSV-Umschaltung, Bilder unter den Spalten 2, 4, 6 … (`timeline_pictures.py`), Blattreiter unten mit Kontextmenü (`timeline_tabs.py`), Werkzeugleiste mit Symbolen aus `Buttons_TL.png`. Die Demo-Seite /timeline2 bleibt. „Gleich zur LichtMaschine schicken“ nach dem Export: das Hinweisband exportiert ohne Direktaufruf und ruft danach `transfer_setup` (Setup übertragen mit WLAN/USB-Auswahl).
 
-Die Fachlogik bleibt unverändert: timeline_pictures ergänzt die originale insert_picture-/sync_pictures-Speicherung, ohne headless_pattgen zu ändern. Mehrfach eingefügte gleiche Dateien erhalten eindeutige Dateiverweise, weil die originale Wiederherstellung sonst nach Dateiname zusammenfasst. Der Upload-Worker arbeitet nur auf dem ursprünglich gewählten Blatt. Symbole werden separat von Änderungspaketen geliefert; zentrale VERSION bleibt 6.05.
+Geprüft: `ast.parse` aller geänderten Python-Dateien. Die Tests des Beitrags (test_timeline_*.py) konnten in der Cloud nicht ausgeführt werden (Ausführung von Fremdcode gesperrt); laut moosbewohner 62 Tests unter Windows und 87 auf einer Linux-VM erfolgreich. Nicht an Hardware übertragen. `Web_Languages.csv` mit BOM wie bisher.
 
 | Datei | Version | Änderung |
 |---|---|---|
-| _web/web_timeline.py | 1.04 | Kontextmenü, Einfügen und Abstände, Kamera-Icon |
-| _web/timeline_pictures.py | 1.00 | Gezieltes Ersetzen/Löschen und append-Reihenfolge |
-| test_timeline_pictures.py | 1.00 | Sechs Tests mit Original-Arbeitsmappe, Persistenz und sieben Sprachen |
-| csv/Web_Languages.csv | Katalog | Bildmenü, Rückfrage und Dateifilter übersetzt |
-| images_btn/Btn_Timeline_Picture.png | Entwurf 2026-12-04 | Kamera-Plus nach Anwenderskizze |
-| install/ANLEITUNG_Installation.md | 6.11 | Bilder bearbeiten |
-| install/BETATEST_Checkliste.md | 4.80 | Bildinstanzen und Abbrechen prüfen |
-| TIMELINE_V37.md | 1.04 | Bedienung und Prüfung |
-| HOC_intern.md / HOC_Anwender.md | 1.197 / 1.202 | Beitrag dokumentiert |
+| `_web/web_timeline.py` | 1.10 | neu: Reiterinhalt des angebundenen Timeline Editors (TimelineView), Werkzeugleiste, Bilder |
+| `_web/timeline_editor.py` | 1.07 | neu: Editor-Kern v37 mit RGB/HSV, Zellmenüs |
+| `_web/timeline_cells.py` | 1.01 | neu: Zellmenü und RGB-Farbauswahl |
+| `_web/timeline_bridge.py` | 1.00 | neu: Lesen und Schreiben des Musters aus der Tabelle |
+| `_web/timeline_columns.py`, `timeline_history.py`, `timeline_validation.py` | 1.00 | neu: Spalten, Rückgängig, Prüfung |
+| `_web/timeline_pictures.py` | 1.00 | neu: Bilder einfügen, ersetzen, löschen |
+| `_web/timeline_tabs.py` | 1.00 | neu: Blattreiter, Kontextmenü, Beschreibung |
+| `_web/web_timeline2.py` | 1.01 | `build` mit Studio-Argumenten baut den angebundenen Editor, sonst Demo im iframe |
+| `_web/web_form_exchange.py` | 1.06 | Parameter `transfer_setup`; Übertragung nach erfolgreichem Export |
+| `_web/web_pattgen.py` | 1.26 | Löschbereich der Optionen abschaltbar (`options_allow_delete`) |
+| `_web/web_sheet_tabs.py` | 1.06 | eigene Begriffe im Reitermenü (`labels`) |
+| `images_btn/Buttons_TL.png`, `Btn_Timeline_Picture.png` | – | neu: Symbole |
+| `csv/Web_Languages.csv` | – | 132 neue Texte, fünf Übersetzungen ergänzt oder verbessert |
+| `test_timeline_*.py` (7 Dateien) | – | neu: Tests des Beitrags |
+| `install/BETATEST_Checkliste.md` | 4.76 | Punkte 492 bis 494 |
+| `webmobaledlib.py` | 6.15 | build_patt2 angebunden, transfer_setup an das Hinweisband, REQUIRED_FILES, VERSION, History |
 
-Geprüft: 31 Timeline-Tests unter Windows und Debian erfolgreich. Einfügen in Reihenfolge, Ersetzen des mittleren Bilds, gezieltes Löschen mehrfach gleicher Dateien, Wiederherstellung aus persistenten Bilddaten, fehlgeschlagener Ersatz und veraltete Ziele; echter Übersetzer DE/EN/NL/FR/IT/ES/DA. Browser mit isolierten Daten: Kamera-Icon, zwei Bilder unter der Tabelle, Kontextmenü, Löschrückfrage samt Abbrechen und Ersatz-Dateiauswahl samt Abbrechen geprüft. Syntax und Prüflisten sind in Ordnung. Nach Installation bestehen unter Windows und Debian jeweils alle 56 kombinierten Timeline-/M08-Tests; M08 unverändert und VM-Dienst erreichbar.
+## 6.14 (2026-12-07): Neue Symbole für Setup übertragen und Setup simulieren
 
-Nicht geprüft: echter Datei-Upload und bestätigte Löschung im Browser, vollständiger PCF-Bildrundlauf, Touch/iPad und alle Bildgrößen/-sammlungen. Kein Hardware-/Firmwareeingriff; M08 unverändert.
-
-## Timeline-Symbole aus Buttons_TL.png (2026-12-04)
-
-Die vom Anwender gelieferte Datei ersetzt die zwei Platzhalter: grüner Pfeil = Timeline übertragen, roter Pfeil = Timeline abrufen. Die PNG-Datei bleibt unverändert; QImg zeigt bei gleichem Seitenverhältnis den linken bzw. rechten Ausschnitt. Beide Symbole skalieren wie die übrigen über PGIconSize. Funktionen und Übersetzungen bleiben gleich.
-
-| Datei | Version | Änderung |
-|---|---|---|
-| _web/web_timeline.py | 1.03 | Gelieferte Symbole und Bildausschnitte |
-| images_btn/Buttons_TL.png | Anwenderdatei 2026-12-04 | Originaldatei unverändert |
-| test_timeline_toolbar.py | 1.01 | Bilddateien und Zuordnung prüfen |
-| install/ANLEITUNG_Installation.md | 6.10 | Pfeilsymbole erklärt |
-| install/BETATEST_Checkliste.md | 4.79 | Bildausschnitte prüfen |
-| TIMELINE_V37.md | 1.03 | Symbolstand beschrieben |
-| HOC_intern.md / HOC_Anwender.md | 1.196 / 1.201 | Änderung dokumentiert |
-
-Symbole werden gemäß Briefing separat vom kleinen und kumulativen Änderungspaket geliefert. Geprüft: 25 Timeline-Tests unter Windows erfolgreich; Symboldateien und Funktionszuordnung sind enthalten. Syntax und Prüflisten sind in Ordnung. Nach Installation bestehen unter Windows und Debian jeweils alle 56 kombinierten Timeline-/M08-Tests; M08 unverändert und VM-Dienst erreichbar. Nicht erneut geprüft: Browserdarstellung, alle Symbolgrößen, Dunkelmodus und Touch. Keine Hardwareänderung.
-
-## Timeline v37: Testversion der Werkzeugleiste (2026-12-04)
-
-Wunsch: die sechs Symbolschaltflächen der Referenz mit denselben Funktionen wie bisher. Reihenfolge: Timeline übertragen = Export zu ProgGen; Timeline abrufen = Import von ProgGen; Timeline simulieren = Test Pattern; Timeline löschen = aktuelle Daten-Timeline nach Rückfrage löschen; Neue Timeline = bisheriges Neues Blatt (Kopie der aktuellen Seite); Optionen = bisheriger Optionsdialog. Blattauswahl, Bild einfügen und Spezialmodus bleiben unverändert.
-
-Umsetzung: Die vorhandene web_toolbar.build_tool_button-Funktion liefert Symbol, Beschriftung, Tooltip und gedrückten Zustand während der Aktion. Die vier vorhandenen Symbole für Simulieren, Löschen, Neu und Optionen werden wiederverwendet. Für die ersten beiden stehen vorläufig ein grüner Upload- und ein roter Downloadpfeil; keine neuen Bilddateien. Die Größe folgt PGIconSize. Die Löschschaltfläche ruft nach Bestätigung die Originalfunktion page.delete_sheet auf; Main und Hilfsseiten sind geschützt, Abbrechen und ein zwischenzeitlicher Blattwechsel löschen nichts. Alle neuen Beschriftungen und Rückfragen sind in sieben Sprachen enthalten.
+Harold hat zwei überarbeitete Knopfsymbole des Programm Generators geliefert (gleiche Größe 214 × 164 RGBA, gleiche Dateinamen, daher keine Codeänderung). Geprüft im Cloud-Browser (Reiter Program Generator): beide Symbole werden in 214 × 164 geladen und richtig angezeigt; Setup simulieren dafür eingeblendet (sonst nur mit der Option Simulator anzeigen).
 
 | Datei | Version | Änderung |
 |---|---|---|
-| _web/web_timeline.py | 1.02 | Symbolleiste, bestätigte Funktionszuordnung, Größe und Löschrückfrage |
-| test_timeline_toolbar.py | 1.00 | Sechs Tests für Reihenfolge, Zuordnung, Rückfrage und Sprachen |
-| csv/Web_Languages.csv | Katalog | Timeline-Texte und Schutzmeldung vollständig übersetzt |
-| install/ANLEITUNG_Installation.md | 6.09 | Symbolleiste und bestehende Bedeutung von Neue Timeline |
-| install/BETATEST_Checkliste.md | 4.78 | Prüfung der sechs Schaltflächen und unveränderten Elemente |
-| TIMELINE_V37.md | 1.02 | Testversion dokumentiert |
-| HOC_intern.md / HOC_Anwender.md | 1.195 / 1.200 | Dokumentation dieses Beitrags |
-
-Geprüft: 25 Timeline-/Werkzeugleisten-Tests unter Windows erfolgreich; Löschbestätigung und Abbruch im automatischen Test mit ersetzter Datenlöschung, alle Beschriftungen über den echten Übersetzer in DE/EN/NL/FR/IT/ES/DA. Browser: Symbolreihenfolge und Anzeige, Neue Timeline mit originalem Namensdialog und Datenkopie, Löschrückfrage samt Abbrechen sowie Timeline simulieren mit Originalvorschau geprüft. Auch unter Debian sind alle 25 Timeline-/Werkzeugleisten-Tests erfolgreich. Syntax und Paketprüfliste sind in Ordnung. Nach Installation bestehen unter Windows und Debian jeweils alle 50 kombinierten Timeline-/M08-Tests; M08 unverändert und VM-Dienst erreichbar.
-
-Nicht geprüft: echte Löschung im Browser, vollständige Import-/Export-Runde über die neue Leiste, alle Größen-/Sprach-/Dunkelmodus-Kombinationen und Touch. Keine Hardware-/Firmwareänderungen; M08 bleibt unverändert. Die ersten beiden Symbole sind ausdrücklich vorläufig.
-
-## Timeline v37: Bildpositionen korrigiert (2026-12-04)
-
-Ursache: Die Einbindung zog von allen Bildern die kleinste gespeicherte X- und Y-Position ab. Das schob das erste Signal an den linken Rand, löste die Bilder von ihren Spalten und ließ die beiden Platinen untereinander stehen. Zusätzlich lag die Bildreihe außerhalb des horizontalen Bildlaufs der LED-Tabelle.
-
-Korrektur: Wie in der bisherigen Referenz werden Bilder nach gespeicherter horizontaler Reihenfolge mittig unter Spalten 2, 4, 6 usw. angeordnet, alle auf gleicher Höhe. Sie stehen mit einer Zeile Abstand unter der letzten LED. Die Bildgrößen und gespeicherten Bilddaten werden nicht geändert. Die Bildreihe wird innerhalb desselben horizontalen Bildlaufs wie die Tabelle erzeugt; auch die Bilder rechts der letzten Schrittspalte bleiben erreichbar. Keine Änderung an Berechnung, Übersetzungen, M08 oder Firmware.
-
-| Datei | Version | Änderung |
-|---|---|---|
-| _web/web_timeline.py | 1.01 | picture_layout, Bildspalten und gemeinsame Oberkante; alter Code kommentiert erhalten |
-| _web/timeline_editor.py | 1.01 | Bilddarstellung direkt nach der LED-Tabelle im selben Scrollbereich |
-| test_timeline_v37.py | 1.01 | Drei neue Tests für Spaltenmitten, unveränderte Größen/Metadaten und gemeinsamen Bildlauf |
-| install/ANLEITUNG_Installation.md | 6.08 | Bildanordnung und gemeinsamer Bildlauf |
-| install/BETATEST_Checkliste.md | 4.77 | Bildspalten und Platinen prüfen |
-| TIMELINE_V37.md | 1.01 | Korrektur und Prüfstand |
-| HOC_intern.md / HOC_Anwender.md | 1.194 / 1.199 | Korrektur dokumentiert |
-
-Geprüft: 19 Timeline-Tests unter Windows und 19 unter Debian erfolgreich. Browserprüfung mit dem originalen Beispiel HS 5 Plus 2812 2020: zehn Bilder, Signale unter den geraden Spalten, beide Platinen nebeneinander und alle Oberkanten gleich; gemeinsamer horizontaler Bildlauf bestätigt. Syntax und Prüflisten werden vor Lieferung geprüft.
-
-Nicht geprüft: alle anderen Bildsammlungen, Touch/iPad und macOS; keine Hardwareprüfung nötig oder vorgenommen. Die Änderung ist eine Darstellungsänderung. Bestehende Dateien müssen nicht neu importiert werden.
-
-## Beitrag Timeline-Editor v37 auf Original 6.05 (2026-12-04)
-
-Quelle ist das vom Anwender gelieferte ZIP TimelineEditor_v37_komplett.zip. Es enthält einen eigenständigen NiceGUI-Prototypen samt Spalten-, Zeit- und Rückgängig-Logik, aber keine WebMLL-Dateianbindung. Der bisher sichtbare Timeline Editor wird durch dessen Oberfläche ersetzt. Kein zweiter Server und kein zusätzlicher Reiter werden angelegt.
-
-Die Integration verwendet die bestehende Pattern-Arbeitsmappe, originale Berechnung, Dateien, Beispiele, Import/Export und Test Pattern. Die Ergebnisanzeige liest das originale Berechnungsergebnis; der Prototyp erzeugt keinen abweichenden Export. Die vorhandenen Dialoge und ihr Lebenszyklus werden intern über PatternView weiterverwendet; dessen Tabellenoberfläche bleibt unsichtbar. Beschreibung und Bilder stehen weiterhin zur Verfügung, Bilder unterhalb der letzten LED-Zeile mit einer Zeile Abstand. Spezialmodus öffnet den ursprünglichen Dialog. Nicht dargestellte Originalparameter bleiben erhalten.
-
-Je Browseransicht gibt es eine eigene Editorinstanz. CSS ist auf den Editor begrenzt. Ändert eine andere Ansicht zwischenzeitlich das Blatt, wird der lokale Editor neu geladen, bevor veraltete Werte zurückgeschrieben werden. Werte, Farben, Zeiten und Goto werden an die Originalarbeitsmappe übergeben und einmal neu berechnet. Spaltenoperationen behalten Sprungziele bei und sind rückgängig/wiederholbar. Der Originalrahmen mit maximal 148 Schrittspalten und 255 Ausgabekanälen wird berücksichtigt. Ungültige Zeiten verhindern Vorschau und Export, die Eingabe bleibt zur Korrektur erhalten.
-
-Die Programmvariable VERSION bleibt 6.05. Der Branch basiert auf Original 468870b und enthält keine M08-Änderungen. In den bereits mit M08 ausgestatteten Installationen wird nur der Timeline-Einstieg ergänzt; M08 bleibt erhalten.
-
-| Datei | Version | Änderung |
-|---|---|---|
-| _web/timeline_editor.py | 1.00 | Oberfläche und Darstellung aus Prototyp v0.37, eingebettet und je Ansicht getrennt |
-| _web/timeline_history.py | 1.00 | Unabhängige Rückgängig-/Wiederholen-Schnappschüsse |
-| _web/timeline_columns.py | 1.00 | Spalten löschen und Sprungziele abgleichen |
-| _web/timeline_validation.py | 1.00 | Explizite Zeiten prüfen und fehlende Zeitfelder melden |
-| _web/timeline_bridge.py | 1.00 | Lesen und Zurückschreiben über die Originalarbeitsmappe |
-| _web/web_timeline.py | 1.00 | WebMLL-Werkzeuge, Blätter, Beschreibung, Bilder und Originalvorschau |
-| webmobaledlib.py | 6.07 | Timeline-Einstieg ersetzt; VERSION bleibt 6.05 |
-| csv/Web_Languages.csv | Katalog | 101 neue Texte vollständig übersetzt; Optionen vervollständigt |
-| test_timeline_v37.py | 1.00 | 16 Tests: Referenzen, Dateirundlauf, Einstellungen, Farben und Sprachen |
-| install/ANLEITUNG_Installation.md | 6.07 | Bedienhinweise zum neuen Editor |
-| install/BETATEST_Checkliste.md | 4.76 | Prüfpunkte für Timeline v37 |
-| TIMELINE_V37.md | 1.00 | Umfang, Prüfung, Grenzen und Rückkehr |
-| HOC_intern.md / HOC_Anwender.md | 1.193 / 1.198 | Dokumentation dieses Beitrags |
-
-Geprüft: 16 Tests unter Windows und 16 unter Debian erfolgreich, zusätzlich der ursprüngliche HeadlessSheet-Selbsttest. Darunter acht Excel-Bitpack-Referenzen, zehn Goto-Fälle, Zeitrhythmus, Löschen von Sprungzielen, unabhängige Schnappschüsse, Originalberechnung und PCF-Speichern/Laden mit Werten, Zeiten und Farben. 119 Texte mit dem echten Übersetzer in DE/EN/NL/FR/IT/ES/DA geprüft. Browser: Editor in separater Testinstanz und vollständiger WebMLL-Seite geöffnet; Makroname und LED-Wert nach Neuladen erhalten; Einstellungen ein-/ausgeblendet; originale Test-Pattern-Vorschau abgespielt.
-
-Nach dem Einspielen: 41 kombinierte Timeline-/M08-Tests unter Windows und 41 unter Debian erfolgreich; die Prüflisten beider Installationen sind in Ordnung. M08 bleibt unverändert.
-
-Nicht geprüft: echte LichtMaschine, alle Spezial-/Charlieplexing-Kombinationen und alle alten PCF-Sammlungen; macOS, Raspberry Pi, iPad/Touch und vollständige Dunkelmodus-Prüfung. Der Datenbyte-Hinweis des Prototyps bleibt ausdrücklich vorläufig und ist keine verbindliche Flash-Speicherberechnung. Mehrzeilige Quelltextliterale erhalten keine Kommentare innerhalb ihrer Nutzdaten. Prüflisten werden für die Installation/Pakete neu erstellt; Release-Metadaten führt der Maintainer.
+| `images_btn/Btn_Send_to_ARDUINO.png` | – | neues Symbol (Haus mit blauem Pfeil) für Setup übertragen |
+| `images_btn/Btn_Simulate.png` | – | neues Symbol (Würfel mit blauem Pfeil) für Setup simulieren |
+| `webmobaledlib.py` | 6.14 | VERSION, History |
 
 ## 6.13 (2026-12-05): Wunsch Harold: Start LedNr und Testtasten nach Löschen und Duplizieren
 
