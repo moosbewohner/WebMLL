@@ -1,11 +1,12 @@
-# Datei-Version: 1.07 (2026-12-06) - timeline_editor.py
+# Datei-Version: 1.08 (2026-12-08) - timeline_editor.py
 # Name: timeline_editor.py
 # Path: _web/timeline_editor.py
-# Version: 1.07
-# Last Update: 2026-12-06
+# Version: 1.08
+# Last Update: 2026-12-08
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.08 2026-12-08 moosbewohner: Vier direkte Bezeichnungsfarben mit Speicherung und Rückgängig.
 #   1.07 2026-12-06 moosbewohner: RGB/HSV-Umschaltung speichert und aktualisiert die Tabelle nacheinander.
 #   1.06 2026-12-06 moosbewohner: Nullwerte im HSV-Modus leer anzeigen.
 #   1.05 2026-12-06 moosbewohner: Gemeinsame HSV-Dreiecke und Farbverläufe über drei Kanalzeilen, zunächst lokal.
@@ -102,6 +103,8 @@ GOTO_HELP = {'ohne (nur eine Sequenz)': 'Durchgehender Ablauf als eine einzelne 
 EDITOR_CSS = '.mll-timeline-v37{--blue:#1976c9;--line:#b3b6ba;--pale:#dfe7f1}.mll-timeline-v37{background:#f7f8fa;color:#17191c}.mll-timeline-v37{padding:12px 14px 22px}.mll-timeline-v37 .title{font-size:20px;font-weight:800;margin:0 0 7px 4px}.mll-timeline-v37 .top{display:grid;grid-template-columns:1.18fr .83fr 1fr 1fr;gap:12px;width:100%;align-items:stretch}.mll-timeline-v37 .cardx{border:1px solid #8c9094;border-radius:9px;background:white;box-shadow:0 2px 5px #0002;padding:8px 12px 7px;height:248px;min-height:248px;max-height:248px;overflow:hidden;position:relative}.mll-timeline-v37 .heading{font-size:17px;font-weight:750;line-height:1;margin:0 0 4px}.mll-timeline-v37 .subhead{font-size:17px;font-weight:750;line-height:1;margin:12px 0 5px}.mll-timeline-v37 .subhead.tight{margin-top:7px}.mll-timeline-v37 .subhead.gap-before{margin-top:16px}.mll-timeline-v37 .cardx .q-field__native,.mll-timeline-v37 .cardx .q-field__input{font-size:16px}.mll-timeline-v37 .cardx .q-field--dense .q-field__control,.mll-timeline-v37 .cardx .q-field--dense .q-field__marginal{height:36px;min-height:36px}.mll-timeline-v37 .cardx .q-field--dense .q-field__label{font-size:13px;top:7px}.mll-timeline-v37 .cardx .q-field--dense.q-field--float .q-field__label{transform:translateY(-36%) scale(.82)}.mll-timeline-v37 .cardx .q-field__native,.mll-timeline-v37 .cardx .q-field__input{padding-top:10px!important;padding-bottom:0!important;line-height:20px!important}.mll-timeline-v37 .cardx .q-field__append,.mll-timeline-v37 .cardx .q-field__prepend{height:36px;align-items:center}.mll-timeline-v37 .field{margin-bottom:5px}.mll-timeline-v37 .flags{gap:0!important}.mll-timeline-v37 .flag{min-height:25px;margin:-2px 0}.mll-timeline-v37 .flag .q-checkbox__label{font-size:14px;line-height:1.05}.mll-timeline-v37 .child{margin-left:25px}.mll-timeline-v37 .child .q-checkbox__label{font-size:13px}.mll-timeline-v37 .dim{opacity:.45}.mll-timeline-v37 .cardx .q-checkbox__inner{font-size:32px;min-width:32px;width:32px;height:32px}.mll-timeline-v37 .cardx .q-checkbox{height:27px;min-height:27px}.mll-timeline-v37 .cardx .q-field{padding-bottom:0;margin-bottom:2px}.mll-timeline-v37 .cardx .q-field__bottom{display:none}.mll-timeline-v37 .cardx .q-field--dense .q-field__control-container{padding-top:0}.mll-timeline-v37 .buildtag{font-size:11px;color:#79828d;margin-left:5px;margin-top:-6px;margin-bottom:5px}.mll-timeline-v37 .headerbar{width:100%;display:flex;align-items:center;justify-content:space-between;margin:0 0 7px}.mll-timeline-v37 .headerbar .title{margin:0}.mll-timeline-v37 .controlbar{display:flex;justify-content:flex-end;margin:0}.mll-timeline-v37 .controlbar .q-btn{font-size:13px;color:#52606d}.mll-timeline-v37 .section-gap{margin-top:13px!important}.mll-timeline-v37 .duration-cell{min-height:25px!important;height:25px!important}.mll-timeline-v37 .duration-invalid{background:#ffe0e0!important;box-shadow:inset 0 0 0 1px #d64545}.mll-timeline-v37 .duration-invalid .q-field__native{color:#9b1c1c!important}.mll-timeline-v37 .duration-note{grid-column:3 / span 18;min-height:24px!important;height:24px!important;justify-content:flex-start!important;color:#4e5660;font-size:12px;padding-left:5px!important}.mll-timeline-v37 .note-spacer{grid-column:span 2;min-height:24px!important;height:24px!important;border-bottom:1px solid var(--line)}.mll-timeline-v37 .goto-label,.mll-timeline-v37 .goto-space{min-height:72px!important;height:72px!important}.mll-timeline-v37 .goto-space{background:#fff;position:relative;cursor:context-menu;padding:0!important;overflow:visible}.mll-timeline-v37 .goto-space:hover{background:#f7fbff}.mll-timeline-v37 .goto-raw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#245b85;font-size:13px;pointer-events:none}.mll-timeline-v37 .goto-editor{position:absolute;inset:2px;opacity:0;z-index:3;width:calc(100% - 4px);height:calc(100% - 4px)}.mll-timeline-v37 .goto-editor:focus-within{opacity:1;background:#fff}.mll-timeline-v37 .goto-editor .q-field__control,.mll-timeline-v37 .goto-editor .q-field__control-container{height:100%!important;min-height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important}.mll-timeline-v37 .goto-editor .q-field__native,.mll-timeline-v37 .goto-editor .q-field__input{height:100%!important;min-height:100%!important;text-align:center!important;line-height:68px!important;padding:0!important;font-weight:700;color:#245b85!important;-webkit-text-fill-color:#245b85!important}.mll-timeline-v37 .goto-vis{position:absolute;inset:1px 0;display:grid;grid-template-rows:23px 24px 23px;align-items:center;text-align:center;pointer-events:none;font-size:12px}.mll-timeline-v37 .goto-top{white-space:nowrap;color:#174f7d;align-self:end}.mll-timeline-v37 .ground-mark{font-size:15px;color:#52606d}.mll-timeline-v37 .seq-dot{font-size:15px}.mll-timeline-v37 .seq-nr{font-weight:700}.mll-timeline-v37 .goto-line{border-top:1px solid #aeb9c4;position:relative;height:20px;line-height:1;margin-top:10px}.mll-timeline-v37 .play-mark{color:#1976c9;font-size:17px;position:relative;top:-9px;display:inline-block;line-height:16px}.mll-timeline-v37 .stop-mark{color:#39434c;font-size:17px;position:relative;top:-9px;margin-left:3px;display:inline-block;line-height:16px}.mll-timeline-v37 .goto-bottom{white-space:nowrap;color:#d64545;align-self:start;position:relative;top:-4px}.mll-timeline-v37 .target-dot{font-size:18px;color:#d64545}.mll-timeline-v37 .target-nr{font-weight:700;color:#d64545}.mll-timeline-v37 .jump-mark{font-weight:700;margin-left:3px;color:#d64545;font-size:14px;line-height:1;display:inline-block;position:relative;top:7px}.mll-timeline-v37 .goto-space{z-index:1}.mll-timeline-v37 .goto-vis{z-index:2}.mll-timeline-v37 .data-cell{min-height:25px!important;height:25px!important}.mll-timeline-v37 .channel-head{min-height:31px!important;height:31px!important}.mll-timeline-v37 .timelinebox .q-field--dense .q-field__control,.mll-timeline-v37 .timelinebox .q-field--dense .q-field__marginal{height:24px;min-height:24px}.mll-timeline-v37 .timelinebox .q-field__native,.mll-timeline-v37 .timelinebox .q-field__input{font-size:12px;padding:0 2px!important;line-height:22px!important}.mll-timeline-v37 .timelinebox .q-field__bottom{display:none}.mll-timeline-v37 .designation-cell{padding:0 3px!important;gap:3px;justify-content:stretch!important}.mll-timeline-v37 .designation-input{flex:1;min-width:0}.mll-timeline-v37 .designation-input .q-field__native,.mll-timeline-v37 .designation-input .q-field__input{font-weight:inherit!important;color:var(--designation-fg)!important;-webkit-text-fill-color:var(--designation-fg)!important;opacity:1!important}.mll-timeline-v37 .pattern-data-cell{position:relative;padding:0!important;overflow:hidden}.mll-timeline-v37 .pattern-data-cell.rgb-shared-anchor{overflow:visible!important;z-index:2}.mll-timeline-v37 .pattern-data-cell.rgb-shared-member{overflow:visible!important;z-index:3;background:transparent!important}.mll-timeline-v37 .pattern-visual.rgb-shared-visual{height:300%!important;bottom:auto!important;right:-1px!important;z-index:1;pointer-events:none}.mll-timeline-v37 .rgb-shared-anchor .q-field,.mll-timeline-v37 .rgb-shared-member .q-field{z-index:4!important}.mll-timeline-v37 .pattern-visual{position:absolute;inset:0;z-index:0;pointer-events:none}.mll-timeline-v37 .pattern-fill{position:absolute;inset:0}.mll-timeline-v37 .pattern-data-cell .q-field{position:relative;z-index:2;width:100%;height:100%}.mll-timeline-v37 .pattern-data-cell .q-field__native,.mll-timeline-v37 .pattern-data-cell .q-field__input{text-align:center!important;color:#20252a!important;-webkit-text-fill-color:#20252a!important;font-weight:600}.mll-timeline-v37 .color-dot{min-width:20px!important;width:20px!important;height:20px!important;border:1px solid #7d8790;border-radius:4px;padding:0!important}.mll-timeline-v37 .result{width:94%;margin:18px auto 0}.mll-timeline-v37 .resultbar{display:grid;grid-template-columns:235px 1fr auto;border:1px solid var(--line);background:white;align-items:center}.mll-timeline-v37 .resultlabel{background:var(--pale);font-size:21px;font-weight:750;text-align:center;padding:5px;border-right:1px solid var(--line)}.mll-timeline-v37 .code{font-family:Consolas,monospace;font-size:14px;font-weight:650;padding:4px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mll-timeline-v37 .flash{font-size:13px;color:#46505a;padding-left:245px}.mll-timeline-v37 .timeline-tools{height:29px;min-width:1500px;padding-left:312px;background:#fff}.mll-timeline-v37 .timeline-tools .q-btn{min-height:25px!important;height:25px!important}.mll-timeline-v37 .timelinebox{width:94%;margin:16px auto 0;overflow-x:auto;border:1px solid var(--line);background:white}.mll-timeline-v37 .grid{display:grid;position:relative;min-width:1500px;grid-template-columns:82px 230px repeat(18,66px)}.mll-timeline-v37 .cell{min-height:34px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:2px 4px}.mll-timeline-v37 .head{background:var(--blue);color:white;font-weight:750;font-size:14px}.mll-timeline-v37 .rowlabel{background:var(--pale);font-weight:750;font-size:14px;justify-content:flex-end;padding-right:12px}.mll-timeline-v37 .note{width:94%;margin:3px auto 12px;padding-left:245px;color:#4e5660;font-size:13px}.mll-timeline-v37 .q-expansion-item{border:1px solid var(--line);background:white;margin-top:8px}@media(max-width:1400px){.mll-timeline-v37 .top{grid-template-columns:1fr 1fr}.mll-timeline-v37 .cardx{min-height:0}}@media(max-width:760px){.mll-timeline-v37 .top{grid-template-columns:1fr}.mll-timeline-v37 .result,.mll-timeline-v37 .timelinebox,.mll-timeline-v37 .note{width:100%}}\n\n.mll-timeline-v37{width:100%;overflow:auto;min-height:0;flex:1;background:var(--q-page-background,#f7f8fa)}.body--dark .mll-timeline-v37{color:#e6e9ef}.body--dark .mll-timeline-v37 .cardx,.body--dark .mll-timeline-v37 .timelinebox,.body--dark .mll-timeline-v37 .resultbar{background:#29313d;color:#e6e9ef}.mll-timeline-v37 .cardx{height:auto;min-height:248px;max-height:none}.mll-timeline-v37 .result,.mll-timeline-v37 .timelinebox{width:100%}'  # v1.00
 
 # class TimelineEditor:  # v1.00  # v1.02 (entfallen)
+CHANNEL_COLOR_PRESETS = (('Farbe Rot setzen','#FF0000'),('Farbe Grün setzen','#00FF00'),('Farbe Blau setzen','#0000FF'),('Farbe Gelb setzen','#FFFF00'))  # v1.08
+
 class TimelineEditor(TimelineCellMenuMixin):  # v1.02
 
 #     def __init__(self, pattern=None, on_change=None, result_provider=None):  # v1.00  # v1.01 (entfallen)
@@ -231,19 +234,36 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
         selected = await dialog  # v1.00
         if selected is None:  # v1.00
             return  # v1.00
-        channel.background = self.normalize_hex('#FFFFFF' if selected == '__REMOVE__' else selected)  # v1.00
-        channel.foreground = self.contrast_text_color(channel.background)  # v1.00
-        channel.bold = channel.background != '#FFFFFF'  # v1.00
-        channel.raw_led_attr = self.led_attr_text(channel)  # v1.00
-        self.timeline.refresh()  # v1.00
+#         channel.background = self.normalize_hex('#FFFFFF' if selected == '__REMOVE__' else selected)  # v1.00  # v1.08 (entfallen)
+#         channel.foreground = self.contrast_text_color(channel.background)  # v1.00  # v1.08 (entfallen)
+#         channel.bold = channel.background != '#FFFFFF'  # v1.00  # v1.08 (entfallen)
+#         channel.raw_led_attr = self.led_attr_text(channel)  # v1.00  # v1.08 (entfallen)
+#         self.timeline.refresh()  # v1.00  # v1.08 (entfallen)
+#     def remove_channel_color(self, index):  # v1.00  # v1.08 (entfallen)
+#         channel = self.pattern.channel_defs[index]  # v1.00  # v1.08 (entfallen)
+#         channel.background = '#FFFFFF'  # v1.00  # v1.08 (entfallen)
+#         channel.foreground = '#000000'  # v1.00  # v1.08 (entfallen)
+#         channel.bold = False  # v1.00  # v1.08 (entfallen)
+#         channel.raw_led_attr = self.led_attr_text(channel)  # v1.00  # v1.08 (entfallen)
+#         self.timeline.refresh()  # v1.00  # v1.08 (entfallen)
 
-    def remove_channel_color(self, index):  # v1.00
-        channel = self.pattern.channel_defs[index]  # v1.00
-        channel.background = '#FFFFFF'  # v1.00
-        channel.foreground = '#000000'  # v1.00
-        channel.bold = False  # v1.00
-        channel.raw_led_attr = self.led_attr_text(channel)  # v1.00
-        self.timeline.refresh()  # v1.00
+        await self.set_channel_color(index, '#FFFFFF' if selected == '__REMOVE__' else selected)  # v1.08
+
+    async def set_channel_color(self, index, color):  # v1.08
+        with self.root:  # v1.08
+            channel=self.pattern.channel_defs[index]  # v1.08
+            color=self.normalize_hex(color)  # v1.08
+            self.editor_history.checkpoint(self.editor_snapshot())  # v1.08
+            channel.background=color  # v1.08
+            channel.foreground='#000000' if color in ('#00FF00','#FFFF00','#FFFFFF') else self.contrast_text_color(color)  # v1.08
+            channel.bold=color!='#FFFFFF'  # v1.08
+            channel.raw_led_attr=self.led_attr_text(channel)  # v1.08
+            self.commit()  # v1.08
+            await self.timeline.refresh()  # v1.08
+            await self.history_controls.refresh()  # v1.08
+
+    async def remove_channel_color(self, index):  # v1.08
+        await self.set_channel_color(index, '#FFFFFF')  # v1.08
 
     def mode_text(self):  # v1.00
         x = [self.pattern.mode.value]  # v1.00
@@ -901,6 +921,11 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
                         name_input = ui.input(value=channel.name, placeholder=hint, on_change=self.changed(lambda e, c=ch: setattr(self.pattern.channel_defs[c], 'name', str(e.value or '')))).props(f'dense borderless data-designation={ch}').classes('designation-input')  # v1.00
                         name_input.on('keydown.enter', lambda e, c=ch: ui.run_javascript(f'''setTimeout(() => {{ const el=document.querySelector('[data-designation="{c + 1}"] input'); if(el){{el.focus();el.select();}}}}, 0)'''))  # v1.00
                         with ui.context_menu():  # v1.00
+                            for caption,color in CHANNEL_COLOR_PRESETS:  # v1.08
+                                with ui.menu_item(on_click=lambda c=ch,bg=color: self.set_channel_color(c,bg)):  # v1.08
+                                    ui.icon('square').style(f'color:{color};margin-right:8px')  # v1.08
+                                    ui.label(tr(caption))  # v1.08
+                            ui.separator()  # v1.08
                             with ui.menu_item(on_click=lambda c=ch: self.choose_channel_color(c)):  # v1.00
                                 self.menu_row('Farbe setzen', '')  # v1.00
                             with ui.menu_item(on_click=lambda c=ch: self.remove_channel_color(c)):  # v1.00

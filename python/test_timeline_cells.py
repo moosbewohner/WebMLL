@@ -1,11 +1,12 @@
-# Datei-Version: 1.04 (2026-12-06) - test_timeline_cells.py
+# Datei-Version: 1.05 (2026-12-08) - test_timeline_cells.py
 # Name: test_timeline_cells.py
 # Path: test_timeline_cells.py
-# Version: 1.04
-# Last Update: 2026-12-06
+# Version: 1.05
+# Last Update: 2026-12-08
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.05 2026-12-08 moosbewohner: Farbvorlagen speichern die Bezeichnung und behalten RGB-Werte; sieben Sprachen.
 #   1.04 2026-12-06 moosbewohner: Sofortige RGB/HSV-Umschaltung und Aktualisierungsreihenfolge prüfen.
 #   1.03 2026-12-06 moosbewohner: HSV-Gruppengrafik, Rampen und Startdreieck prüfen.
 #   1.02 2026-12-06 moosbewohner: HSV-Werte, Gruppen und Vorschau prüfen.
@@ -28,6 +29,29 @@ class CellTests(unittest.TestCase):  # v1.00
         editor.result=SimpleNamespace(refresh=Mock(side_effect=editor.commit))  # v1.00
         editor.history_controls=SimpleNamespace(refresh=Mock())  # v1.00
         return editor  # v1.00
+
+    def test_color_presets_persist_designation_without_changing_values(self):  # v1.05
+        import asyncio  # v1.05
+        from contextlib import nullcontext  # v1.05
+        from unittest.mock import AsyncMock  # v1.05
+        from _web.timeline_editor import CHANNEL_COLOR_PRESETS  # v1.05
+        e=self.editor();e.ensure_values();e.root=nullcontext();e.timeline.refresh=AsyncMock();e.history_controls.refresh=AsyncMock();before=deepcopy(e.pattern.steps)  # v1.05
+        for index,(caption,color) in enumerate(CHANNEL_COLOR_PRESETS):  # v1.05
+            asyncio.run(e.set_channel_color(index,color));channel=e.pattern.channel_defs[index]  # v1.05
+            self.assertEqual(channel.background,color);self.assertEqual(channel.raw_led_attr,e.led_attr_text(channel))  # v1.05
+            self.assertIn('i'+str(e.rgb_hex_to_excel_int(color)),channel.raw_led_attr)  # v1.05
+        self.assertEqual(e.pattern.steps,before);self.assertEqual(e.on_change.call_count,4)  # v1.05
+        self.assertEqual(e.pattern.channel_defs[1].foreground,'#000000');self.assertEqual(e.pattern.channel_defs[3].foreground,'#000000')  # v1.05
+        asyncio.run(e.remove_channel_color(3));self.assertEqual(e.pattern.channel_defs[3].background,'#FFFFFF')  # v1.05
+        self.assertFalse(e.pattern.channel_defs[3].bold)  # v1.05
+
+    def test_preset_labels_in_all_seven_languages(self):  # v1.05
+        from _web.timeline_editor import CHANNEL_COLOR_PRESETS  # v1.05
+        from _web.web_i18n import use_language,tr  # v1.05
+        rows={r[0]:r for r in csv.reader((Path(__file__).parent/'csv/Web_Languages.csv').open(encoding='utf-8-sig'),delimiter=';') if r}  # v1.05
+        for lang in range(7):  # v1.05
+            with use_language(lang):  # v1.05
+                for caption,color in CHANNEL_COLOR_PRESETS:self.assertEqual(tr(caption),rows[caption][lang])  # v1.05
 
     def test_white_writes_15_to_three_rgb_channels_in_selected_step(self):  # v1.00
         e=self.editor();before=deepcopy(e.pattern)  # v1.00

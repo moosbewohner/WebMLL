@@ -1,9 +1,18 @@
-Datei-Version: 1.211 (2026-12-07) - HOC_Anwender.md
+Datei-Version: 1.212 (2026-12-08) - HOC_Anwender.md
 Stand: Version 6.20
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Beitrag: direkte Bezeichnungsfarben (2026-12-08, Basis 6.20)
+
+Neue Funktionen:
+- Kanalbezeichnungen im Timeline Editor2 lassen sich per Rechtsklick direkt rot, grün, blau oder gelb färben.
+
+Korrekturen:
+- Bezeichnungsfarben werden sofort gespeichert und lassen sich rückgängig machen.
+
 
 ## Version 6.20 (2026-12-07): Zeilen markieren gleich nach dem Öffnen
 

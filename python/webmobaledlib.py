@@ -7,6 +7,7 @@
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   Beitrag auf 6.20 2026-12-08 moosbewohner: Vier direkte Bezeichnungsfarben im Timeline-Kontextmenü.
 #   1.39  2026-10-17  Reiter Patterngenerator (Runde 1): Anzeige der Tabelle, Aufbau erst beim ersten Oeffnen (build_patt, _PATT); Kopf eingefuegt; davor bis 1.38 nicht erfasst
 #   1.40  2026-10-17  Patterngenerator Runde 2: Bearbeiten, Werkzeugleiste, Beschreibung, Balken (Module web_pattgen, headless_pattgen)
 #   1.41  2026-10-17  Patterngenerator: lesbare Spalten, Textueberlauf, Balken bei jedem Start (web_pattgen 1.02, headless_pattgen 1.02)
@@ -873,7 +874,8 @@ REQUIRED_FILES = {  # v1.75
     "_web/web_tabs.py": "1.44", "_web/web_timeline2.py": "1.00", "_web/timeline2/__init__.py": "1.00", "_web/timeline2/pattern_timeline_editor_gui_v37.py": "1.00",  # v6.09
     "_web/timeline2/timeline_history_v32.py": "1.00", "_web/timeline2/timeline_validation_v33.py": "1.00", "_web/timeline2/timeline_columns_v36.py": "1.00",  # v6.09
     "_web/web_tabs.py": "1.45",  # v6.10
-    "_web/web_timeline2.py": "1.01", "_web/web_timeline.py": "1.10", "_web/timeline_editor.py": "1.07", "_web/timeline_cells.py": "1.01",  # v6.15
+#     "_web/web_timeline2.py": "1.01", "_web/web_timeline.py": "1.10", "_web/timeline_editor.py": "1.07", "_web/timeline_cells.py": "1.01",  # v6.15  # v6.20 Beitrag (entfallen)
+    "_web/web_timeline2.py": "1.01", "_web/web_timeline.py": "1.10", "_web/timeline_editor.py": "1.08", "_web/timeline_cells.py": "1.01",  # v6.20 Beitrag Farbmenü
     "_web/timeline_bridge.py": "1.00", "_web/timeline_columns.py": "1.00", "_web/timeline_history.py": "1.00", "_web/timeline_validation.py": "1.00",  # v6.15
     "_web/timeline_pictures.py": "1.00", "_web/timeline_tabs.py": "1.00", "_web/web_pattgen.py": "1.26", "_web/web_sheet_tabs.py": "1.06",  # v6.15
 }  # v1.75

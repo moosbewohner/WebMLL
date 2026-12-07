@@ -1,4 +1,4 @@
-Datei-Version: 1.208 (2026-12-07) - HOC_intern.md
+Datei-Version: 1.209 (2026-12-08) - HOC_intern.md
 Stand: Version 6.20
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -8,6 +8,20 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## Beitrag: direkte Farben der Kanalbezeichnung (2026-12-08, Basis 6.20)
+
+Das Kontextmenü einer Kanalbezeichnung im Timeline Editor2 bietet zusätzlich „Farbe Rot setzen“, „Farbe Grün setzen“, „Farbe Blau setzen“ und „Farbe Gelb setzen“, jeweils mit farbigem Symbol. Auswahl färbt das jeweilige Bezeichnungsfeld und speichert dessen LED_Attr über die vorhandene Tabellenanbindung. RGB-/HSV-Zellwerte werden nicht verändert. Grün/Gelb haben schwarze Schrift; Rot/Blau die bisherige automatische Kontrastfarbe. „Farbe setzen“ und „Farbe entfernen“ bleiben erhalten und verwenden dieselbe Speicherung. Änderungen lassen sich rückgängig machen.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/timeline_editor.py | 1.08 | Vier Farbvorlagen und gemeinsames Speichern der Bezeichnungsfarbe |
+| test_timeline_cells.py | 1.05 | Farbwerte, unveränderte Kanalwerte und alle sieben Sprachen |
+| webmobaledlib.py | 6.20 | Mindestversion 1.08; keine eigene Releasezählung |
+| csv/Web_Languages.csv | Katalog | Vier Beschriftungen in DE/EN/NL/FR/IT/ES/DA |
+
+Geprüft: 64 Timeline-/Ansichtstests unter Windows; Browser zeigt alle vier Menüeinträge, Gelb färbt das Feld sofort mit schwarzer Schrift. Nicht geprüft: macOS, Tablet und Hardware. Auf Windows installiert; Veröffentlichung im Branch feature/timeline-editor-v37. Auf die VM ist diese Ergänzung noch nicht übertragen.
+
 
 ## 6.20 (2026-12-07): Fehler Harold: Ziehen auf der Zeilennummer erst nach einem Klick
 
