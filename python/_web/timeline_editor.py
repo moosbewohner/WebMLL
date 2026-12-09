@@ -1,11 +1,16 @@
-# Datei-Version: 1.08 (2026-12-08) - timeline_editor.py
+# Datei-Version: 1.14 (2026-12-09) - timeline_editor.py
 # Name: timeline_editor.py
 # Path: _web/timeline_editor.py
-# Version: 1.08
-# Last Update: 2026-12-08
+# Version: 1.14
+# Last Update: 2026-12-09
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.14 2026-12-09 moosbewohner: Goto-Nummerierung überschreibt nicht mehr die Ergebnis-Aktualisierung.
+#   1.13 2026-12-09 moosbewohner: Gruppierte RGB-Nummern als LED Nr. beschriften.
+#   1.12 2026-12-09 moosbewohner: Nummerierungsgruppen immer ab erster Zeile, Startkanal dreht nur R/G/B.
+#   1.11 2026-12-09 moosbewohner: LED-Nummer einmal je RGB-Gruppe, Farbkanäle und Gruppentrenner.
+#   1.09 2026-12-09 moosbewohner: Vorgegebene Menüfarben und schwarze Rahmen nur um Farbfelder.
 #   1.08 2026-12-08 moosbewohner: Vier direkte Bezeichnungsfarben mit Speicherung und Rückgängig.
 #   1.07 2026-12-06 moosbewohner: RGB/HSV-Umschaltung speichert und aktualisiert die Tabelle nacheinander.
 #   1.06 2026-12-06 moosbewohner: Nullwerte im HSV-Modus leer anzeigen.
@@ -103,7 +108,10 @@ GOTO_HELP = {'ohne (nur eine Sequenz)': 'Durchgehender Ablauf als eine einzelne 
 EDITOR_CSS = '.mll-timeline-v37{--blue:#1976c9;--line:#b3b6ba;--pale:#dfe7f1}.mll-timeline-v37{background:#f7f8fa;color:#17191c}.mll-timeline-v37{padding:12px 14px 22px}.mll-timeline-v37 .title{font-size:20px;font-weight:800;margin:0 0 7px 4px}.mll-timeline-v37 .top{display:grid;grid-template-columns:1.18fr .83fr 1fr 1fr;gap:12px;width:100%;align-items:stretch}.mll-timeline-v37 .cardx{border:1px solid #8c9094;border-radius:9px;background:white;box-shadow:0 2px 5px #0002;padding:8px 12px 7px;height:248px;min-height:248px;max-height:248px;overflow:hidden;position:relative}.mll-timeline-v37 .heading{font-size:17px;font-weight:750;line-height:1;margin:0 0 4px}.mll-timeline-v37 .subhead{font-size:17px;font-weight:750;line-height:1;margin:12px 0 5px}.mll-timeline-v37 .subhead.tight{margin-top:7px}.mll-timeline-v37 .subhead.gap-before{margin-top:16px}.mll-timeline-v37 .cardx .q-field__native,.mll-timeline-v37 .cardx .q-field__input{font-size:16px}.mll-timeline-v37 .cardx .q-field--dense .q-field__control,.mll-timeline-v37 .cardx .q-field--dense .q-field__marginal{height:36px;min-height:36px}.mll-timeline-v37 .cardx .q-field--dense .q-field__label{font-size:13px;top:7px}.mll-timeline-v37 .cardx .q-field--dense.q-field--float .q-field__label{transform:translateY(-36%) scale(.82)}.mll-timeline-v37 .cardx .q-field__native,.mll-timeline-v37 .cardx .q-field__input{padding-top:10px!important;padding-bottom:0!important;line-height:20px!important}.mll-timeline-v37 .cardx .q-field__append,.mll-timeline-v37 .cardx .q-field__prepend{height:36px;align-items:center}.mll-timeline-v37 .field{margin-bottom:5px}.mll-timeline-v37 .flags{gap:0!important}.mll-timeline-v37 .flag{min-height:25px;margin:-2px 0}.mll-timeline-v37 .flag .q-checkbox__label{font-size:14px;line-height:1.05}.mll-timeline-v37 .child{margin-left:25px}.mll-timeline-v37 .child .q-checkbox__label{font-size:13px}.mll-timeline-v37 .dim{opacity:.45}.mll-timeline-v37 .cardx .q-checkbox__inner{font-size:32px;min-width:32px;width:32px;height:32px}.mll-timeline-v37 .cardx .q-checkbox{height:27px;min-height:27px}.mll-timeline-v37 .cardx .q-field{padding-bottom:0;margin-bottom:2px}.mll-timeline-v37 .cardx .q-field__bottom{display:none}.mll-timeline-v37 .cardx .q-field--dense .q-field__control-container{padding-top:0}.mll-timeline-v37 .buildtag{font-size:11px;color:#79828d;margin-left:5px;margin-top:-6px;margin-bottom:5px}.mll-timeline-v37 .headerbar{width:100%;display:flex;align-items:center;justify-content:space-between;margin:0 0 7px}.mll-timeline-v37 .headerbar .title{margin:0}.mll-timeline-v37 .controlbar{display:flex;justify-content:flex-end;margin:0}.mll-timeline-v37 .controlbar .q-btn{font-size:13px;color:#52606d}.mll-timeline-v37 .section-gap{margin-top:13px!important}.mll-timeline-v37 .duration-cell{min-height:25px!important;height:25px!important}.mll-timeline-v37 .duration-invalid{background:#ffe0e0!important;box-shadow:inset 0 0 0 1px #d64545}.mll-timeline-v37 .duration-invalid .q-field__native{color:#9b1c1c!important}.mll-timeline-v37 .duration-note{grid-column:3 / span 18;min-height:24px!important;height:24px!important;justify-content:flex-start!important;color:#4e5660;font-size:12px;padding-left:5px!important}.mll-timeline-v37 .note-spacer{grid-column:span 2;min-height:24px!important;height:24px!important;border-bottom:1px solid var(--line)}.mll-timeline-v37 .goto-label,.mll-timeline-v37 .goto-space{min-height:72px!important;height:72px!important}.mll-timeline-v37 .goto-space{background:#fff;position:relative;cursor:context-menu;padding:0!important;overflow:visible}.mll-timeline-v37 .goto-space:hover{background:#f7fbff}.mll-timeline-v37 .goto-raw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#245b85;font-size:13px;pointer-events:none}.mll-timeline-v37 .goto-editor{position:absolute;inset:2px;opacity:0;z-index:3;width:calc(100% - 4px);height:calc(100% - 4px)}.mll-timeline-v37 .goto-editor:focus-within{opacity:1;background:#fff}.mll-timeline-v37 .goto-editor .q-field__control,.mll-timeline-v37 .goto-editor .q-field__control-container{height:100%!important;min-height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important}.mll-timeline-v37 .goto-editor .q-field__native,.mll-timeline-v37 .goto-editor .q-field__input{height:100%!important;min-height:100%!important;text-align:center!important;line-height:68px!important;padding:0!important;font-weight:700;color:#245b85!important;-webkit-text-fill-color:#245b85!important}.mll-timeline-v37 .goto-vis{position:absolute;inset:1px 0;display:grid;grid-template-rows:23px 24px 23px;align-items:center;text-align:center;pointer-events:none;font-size:12px}.mll-timeline-v37 .goto-top{white-space:nowrap;color:#174f7d;align-self:end}.mll-timeline-v37 .ground-mark{font-size:15px;color:#52606d}.mll-timeline-v37 .seq-dot{font-size:15px}.mll-timeline-v37 .seq-nr{font-weight:700}.mll-timeline-v37 .goto-line{border-top:1px solid #aeb9c4;position:relative;height:20px;line-height:1;margin-top:10px}.mll-timeline-v37 .play-mark{color:#1976c9;font-size:17px;position:relative;top:-9px;display:inline-block;line-height:16px}.mll-timeline-v37 .stop-mark{color:#39434c;font-size:17px;position:relative;top:-9px;margin-left:3px;display:inline-block;line-height:16px}.mll-timeline-v37 .goto-bottom{white-space:nowrap;color:#d64545;align-self:start;position:relative;top:-4px}.mll-timeline-v37 .target-dot{font-size:18px;color:#d64545}.mll-timeline-v37 .target-nr{font-weight:700;color:#d64545}.mll-timeline-v37 .jump-mark{font-weight:700;margin-left:3px;color:#d64545;font-size:14px;line-height:1;display:inline-block;position:relative;top:7px}.mll-timeline-v37 .goto-space{z-index:1}.mll-timeline-v37 .goto-vis{z-index:2}.mll-timeline-v37 .data-cell{min-height:25px!important;height:25px!important}.mll-timeline-v37 .channel-head{min-height:31px!important;height:31px!important}.mll-timeline-v37 .timelinebox .q-field--dense .q-field__control,.mll-timeline-v37 .timelinebox .q-field--dense .q-field__marginal{height:24px;min-height:24px}.mll-timeline-v37 .timelinebox .q-field__native,.mll-timeline-v37 .timelinebox .q-field__input{font-size:12px;padding:0 2px!important;line-height:22px!important}.mll-timeline-v37 .timelinebox .q-field__bottom{display:none}.mll-timeline-v37 .designation-cell{padding:0 3px!important;gap:3px;justify-content:stretch!important}.mll-timeline-v37 .designation-input{flex:1;min-width:0}.mll-timeline-v37 .designation-input .q-field__native,.mll-timeline-v37 .designation-input .q-field__input{font-weight:inherit!important;color:var(--designation-fg)!important;-webkit-text-fill-color:var(--designation-fg)!important;opacity:1!important}.mll-timeline-v37 .pattern-data-cell{position:relative;padding:0!important;overflow:hidden}.mll-timeline-v37 .pattern-data-cell.rgb-shared-anchor{overflow:visible!important;z-index:2}.mll-timeline-v37 .pattern-data-cell.rgb-shared-member{overflow:visible!important;z-index:3;background:transparent!important}.mll-timeline-v37 .pattern-visual.rgb-shared-visual{height:300%!important;bottom:auto!important;right:-1px!important;z-index:1;pointer-events:none}.mll-timeline-v37 .rgb-shared-anchor .q-field,.mll-timeline-v37 .rgb-shared-member .q-field{z-index:4!important}.mll-timeline-v37 .pattern-visual{position:absolute;inset:0;z-index:0;pointer-events:none}.mll-timeline-v37 .pattern-fill{position:absolute;inset:0}.mll-timeline-v37 .pattern-data-cell .q-field{position:relative;z-index:2;width:100%;height:100%}.mll-timeline-v37 .pattern-data-cell .q-field__native,.mll-timeline-v37 .pattern-data-cell .q-field__input{text-align:center!important;color:#20252a!important;-webkit-text-fill-color:#20252a!important;font-weight:600}.mll-timeline-v37 .color-dot{min-width:20px!important;width:20px!important;height:20px!important;border:1px solid #7d8790;border-radius:4px;padding:0!important}.mll-timeline-v37 .result{width:94%;margin:18px auto 0}.mll-timeline-v37 .resultbar{display:grid;grid-template-columns:235px 1fr auto;border:1px solid var(--line);background:white;align-items:center}.mll-timeline-v37 .resultlabel{background:var(--pale);font-size:21px;font-weight:750;text-align:center;padding:5px;border-right:1px solid var(--line)}.mll-timeline-v37 .code{font-family:Consolas,monospace;font-size:14px;font-weight:650;padding:4px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mll-timeline-v37 .flash{font-size:13px;color:#46505a;padding-left:245px}.mll-timeline-v37 .timeline-tools{height:29px;min-width:1500px;padding-left:312px;background:#fff}.mll-timeline-v37 .timeline-tools .q-btn{min-height:25px!important;height:25px!important}.mll-timeline-v37 .timelinebox{width:94%;margin:16px auto 0;overflow-x:auto;border:1px solid var(--line);background:white}.mll-timeline-v37 .grid{display:grid;position:relative;min-width:1500px;grid-template-columns:82px 230px repeat(18,66px)}.mll-timeline-v37 .cell{min-height:34px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:2px 4px}.mll-timeline-v37 .head{background:var(--blue);color:white;font-weight:750;font-size:14px}.mll-timeline-v37 .rowlabel{background:var(--pale);font-weight:750;font-size:14px;justify-content:flex-end;padding-right:12px}.mll-timeline-v37 .note{width:94%;margin:3px auto 12px;padding-left:245px;color:#4e5660;font-size:13px}.mll-timeline-v37 .q-expansion-item{border:1px solid var(--line);background:white;margin-top:8px}@media(max-width:1400px){.mll-timeline-v37 .top{grid-template-columns:1fr 1fr}.mll-timeline-v37 .cardx{min-height:0}}@media(max-width:760px){.mll-timeline-v37 .top{grid-template-columns:1fr}.mll-timeline-v37 .result,.mll-timeline-v37 .timelinebox,.mll-timeline-v37 .note{width:100%}}\n\n.mll-timeline-v37{width:100%;overflow:auto;min-height:0;flex:1;background:var(--q-page-background,#f7f8fa)}.body--dark .mll-timeline-v37{color:#e6e9ef}.body--dark .mll-timeline-v37 .cardx,.body--dark .mll-timeline-v37 .timelinebox,.body--dark .mll-timeline-v37 .resultbar{background:#29313d;color:#e6e9ef}.mll-timeline-v37 .cardx{height:auto;min-height:248px;max-height:none}.mll-timeline-v37 .result,.mll-timeline-v37 .timelinebox{width:100%}'  # v1.00
 
 # class TimelineEditor:  # v1.00  # v1.02 (entfallen)
-CHANNEL_COLOR_PRESETS = (('Farbe Rot setzen','#FF0000'),('Farbe Grün setzen','#00FF00'),('Farbe Blau setzen','#0000FF'),('Farbe Gelb setzen','#FFFF00'))  # v1.08
+EDITOR_CSS += '.mll-timeline-v37 .led-channel-group{padding:0;display:grid;grid-template-columns:40px 1fr;align-items:stretch}.mll-timeline-v37 .led-channel-group .led-number{display:flex;align-items:center;justify-content:center;border-right:1px solid var(--line);font-weight:700}.mll-timeline-v37 .led-channel-group .rgb-letter{display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);font-size:12px}.mll-timeline-v37 .led-channel-group .rgb-letter:last-child{border-bottom:0}.mll-timeline-v37 .led-group-end{border-bottom:2px solid #687786!important}'  # v1.11
+
+# CHANNEL_COLOR_PRESETS = (('Farbe Rot setzen','#FF0000'),('Farbe Grün setzen','#00FF00'),('Farbe Blau setzen','#0000FF'),('Farbe Gelb setzen','#FFFF00'))  # v1.08 (entfallen)
+CHANNEL_COLOR_PRESETS = (('Farbe Rot setzen','#EB0000'),('Farbe Grün setzen','#00D200'),('Farbe Blau setzen','#0066D2'),('Farbe Gelb setzen','#FFE100'))  # v1.09
 
 class TimelineEditor(TimelineCellMenuMixin):  # v1.02
 
@@ -151,7 +159,7 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
                 ui.input('Makroname', value=self.pattern.name, on_change=self.changed(lambda e: (setattr(self.pattern, 'name', e.value or ''), self.result.refresh()))).props('outlined dense').classes('w-full field')  # v1.00
                 ui.label('RGB-LED (WS2811 oder WS2812)').classes('heading section-gap')  # v1.00
                 with ui.row().classes('w-full gap-2 no-wrap'):  # v1.00
-                    ui.select(list(START), value=next(k for k,v in START.items() if v == self.pattern.start), label='Start-Kanal', on_change=self.changed(lambda e: (setattr(self.pattern, 'start', START[e.value]), self.result.refresh()))).props('outlined dense').classes('w-1/2')  # v1.00
+                    ui.select(list(START), value=next(k for k,v in START.items() if v == self.pattern.start), label='Start-Kanal', on_change=self.set_start_channel).props('outlined dense').classes('w-1/2')  # v1.00
                     ui.number('Ausgabekanäle', value=self.pattern.channels, min=1, max=255, on_change=self.changed(lambda e: self.set_channels(e.value))).props('outlined dense').classes('w-1/2').tooltip('Anzahl der benötigten Ausgabekanäle. Jeweils drei pro WS2811/WS2812; 1 bis 255 zulässig.')  # v1.00
                 ui.label('Darstellung').classes('heading section-gap')  # v1.00
                 with ui.row().classes('w-full gap-2 no-wrap'):  # v1.00
@@ -224,14 +232,17 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
 
     async def choose_channel_color(self, index):  # v1.00
         channel = self.pattern.channel_defs[index]  # v1.00
-        with ui.dialog() as dialog, ui.card().classes('w-80'):  # v1.00
-            ui.label('Hintergrundfarbe der Bezeichnung').classes('text-lg font-bold')  # v1.00
-            picker = self.color_input(ui, label='Farbe', value=channel.background).classes('w-full')  # v1.00
-            with ui.row().classes('w-full justify-end'):  # v1.00
-                ui.button('Farbe entfernen', on_click=lambda: dialog.submit('__REMOVE__')).props('flat no-caps')  # v1.00
-                ui.button('Abbrechen', on_click=dialog.close).props('flat no-caps')  # v1.00
-                ui.button('Übernehmen', on_click=lambda: dialog.submit(picker.value)).props('unelevated no-caps color=primary')  # v1.00
-        selected = await dialog  # v1.00
+#         with ui.dialog() as dialog, ui.card().classes('w-80'):  # v1.00 (entfallen)
+#             ui.label('Hintergrundfarbe der Bezeichnung').classes('text-lg font-bold')  # v1.00 (entfallen)
+#             picker = self.color_input(ui, label='Farbe', value=channel.background).classes('w-full')  # v1.00 (entfallen)
+#             with ui.row().classes('w-full justify-end'):  # v1.00 (entfallen)
+#                 ui.button('Farbe entfernen', on_click=lambda: dialog.submit('__REMOVE__')).props('flat no-caps')  # v1.00 (entfallen)
+#                 ui.button('Abbrechen', on_click=dialog.close).props('flat no-caps')  # v1.00 (entfallen)
+#                 ui.button('Übernehmen', on_click=lambda: dialog.submit(picker.value)).props('unelevated no-caps color=primary')  # v1.00 (entfallen)
+#         selected = await dialog  # v1.00 (entfallen)
+        from _web.timeline_color_dialog import show_color_dialog  # v1.10
+        with self.root:  # v1.10
+            selected,self._color_format=await show_color_dialog(channel.background,index,getattr(self,'_color_format','RGB'),designation=True)  # v1.10
         if selected is None:  # v1.00
             return  # v1.00
 #         channel.background = self.normalize_hex('#FFFFFF' if selected == '__REMOVE__' else selected)  # v1.00  # v1.08 (entfallen)
@@ -255,7 +266,8 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
             color=self.normalize_hex(color)  # v1.08
             self.editor_history.checkpoint(self.editor_snapshot())  # v1.08
             channel.background=color  # v1.08
-            channel.foreground='#000000' if color in ('#00FF00','#FFFF00','#FFFFFF') else self.contrast_text_color(color)  # v1.08
+#            channel.foreground='#000000' if color in ('#00FF00','#FFFF00','#FFFFFF') else self.contrast_text_color(color)  # v1.08 (entfallen)
+            channel.foreground='#000000' if color in ('#00FF00','#FFFF00','#00D200','#FFE100','#FFFFFF') else self.contrast_text_color(color)  # v1.09
             channel.bold=color!='#FFFFFF'  # v1.08
             channel.raw_led_attr=self.led_attr_text(channel)  # v1.08
             self.commit()  # v1.08
@@ -449,25 +461,33 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
 
     def sequence_numbers(self):  # v1.00
         """Human numbering: implicit first/ground state is not labelled 0; explicit starts are 1..n."""  # v1.00
-        self.result = {}  # v1.00
+#         self.result = {}  # v1.00 (entfallen)
+        numbers = {}  # v1.14
         number = 0  # v1.00
         for i, step in enumerate(self.pattern.steps):  # v1.00
             if self.parse_goto_token(step.goto)['start']:  # v1.00
                 if i == 0:  # v1.00
-                    self.result[i] = 'Grundzustand'  # v1.00
+#                     self.result[i] = 'Grundzustand'  # v1.00 (entfallen)
+                    numbers[i] = 'Grundzustand'  # v1.14
                 else:  # v1.00
                     number += 1  # v1.00
-                    self.result[i] = str(number)  # v1.00
-        return self.result  # v1.00
+#                     self.result[i] = str(number)  # v1.00 (entfallen)
+                    numbers[i] = str(number)  # v1.14
+#         return self.result  # v1.00 (entfallen)
+        return numbers  # v1.14
 
     def target_numbers(self):  # v1.00
-        self.result = {}  # v1.00
+#         self.result = {}  # v1.00 (entfallen)
+        numbers = {}  # v1.14
         number = 0  # v1.00
         for i, step in enumerate(self.pattern.steps):  # v1.00
             if self.parse_goto_token(step.goto)['position']:  # v1.00
                 number += 1  # v1.00
-                self.result[i] = number  # v1.00
-        return self.result  # v1.00
+#                 self.result[i] = number  # v1.00 (entfallen)
+                numbers[i] = number  # v1.14
+#         return self.result  # v1.00 (entfallen)
+        return numbers  # v1.14
+
 
     def goto_visual_html(self, index):  # v1.00
         state = self.parse_goto_token(self.pattern.steps[index].goto)  # v1.00
@@ -560,6 +580,13 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
         pattern, _ = self.packed_pattern()  # v1.00
         return len(pattern) + len(self.encoded_goto())  # v1.00
 
+    async def set_start_channel(self, event):  # v1.11
+        with self.root:  # v1.11
+            self.pattern.start=START[event.value]  # v1.11
+            self.commit()  # v1.11
+            await self.result.refresh()  # v1.11
+            await self.timeline.refresh()  # v1.11
+
     async def set_hsv_mode(self, event):  # v1.07
         with self.root:  # v1.07
             self.pattern.hsv = event.value == 'Ein'  # v1.07
@@ -604,6 +631,18 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
 
     def is_sequence_start(self, index):  # v1.00
         return index == 0 or self.parse_goto_token(self.pattern.steps[index].goto)['start']  # v1.00
+
+    def channel_number_group(self, channel_index):  # v1.11
+        """Drei Zeilen je LED; der Startkanal bestimmt nur die Buchstabenfolge."""  # v1.12
+        if self.pattern.hsv or self.pattern.channels < 3:return None  # v1.11
+#         physical=(int(self.pattern.start)+channel_index)//3  # v1.11 (entfallen)
+        physical=channel_index//3  # v1.12
+#         first=max(0,physical*3-int(self.pattern.start))  # v1.11 (entfallen)
+        first=physical*3  # v1.12
+#         end=min(self.pattern.channels,(physical+1)*3-int(self.pattern.start))  # v1.11 (entfallen)
+        end=min(self.pattern.channels,first+3)  # v1.12
+        letters=tuple(('R','G','B')[(int(self.pattern.start)+ch)%3] for ch in range(first,end))  # v1.11
+        return physical+1,first,end,letters  # v1.11
 
     def rgb_group(self, channel_index):  # v1.00
         """Return (R,G,B) channel indexes only for complete WS2811 groups."""  # v1.00
@@ -903,7 +942,8 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
                             goto_input.on('keydown.enter', lambda e, j=i: self.focus_cell_below('goto', j))  # v1.00
                             with goto_cell:  # v1.00
                                 self.goto_context_menu(i)  # v1.00
-                ui.label('Kanal-Nr.').classes('cell head channel-head')  # v1.00
+#                 ui.label('Kanal-Nr.').classes('cell head channel-head')  # v1.00 (entfallen)
+                ui.label(tr('LED Nr.' if self.channel_number_group(0) else 'Kanal-Nr.')).classes('cell head channel-head')  # v1.13
                 ui.label('Bezeichnung').classes('cell head channel-head')  # v1.00
                 for i in range(len(self.pattern.steps)):  # v1.00
                     with ui.element('div').classes('cell head channel-head').style('cursor:context-menu') as column_header:  # v1.00
@@ -913,17 +953,28 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
                 for ch in range(self.pattern.channels):  # v1.00
                     # ui.label(str(ch + 1)).classes('cell data-cell')  # v1.04 (entfallen)
                     hsv_label=('H','S','V')[(int(self.pattern.start)+ch)%3] if self.pattern.hsv else ''  # v1.04
-                    ui.label(f'{ch+1} {hsv_label}'.strip()).classes('cell data-cell').tooltip(tr({'H':'Farbton','S':'Sättigung','V':'Helligkeit'}.get(hsv_label,'Kanal-Nr.')))  # v1.04
+#                     ui.label(f'{ch+1} {hsv_label}'.strip()).classes('cell data-cell').tooltip(tr({'H':'Farbton','S':'Sättigung','V':'Helligkeit'}.get(hsv_label,'Kanal-Nr.')))  # v1.04 (entfallen)
+                    number_group=self.channel_number_group(ch)  # v1.11
+                    group_end=bool(number_group and ch==number_group[2]-1)  # v1.11
+                    if number_group:  # v1.11
+                        led,first,end,letters=number_group  # v1.11
+                        if ch==first:  # v1.11
+                            with ui.element('div').classes('cell led-channel-group led-group-end').style(f'grid-row:span {end-first};grid-template-rows:repeat({end-first},1fr)').props(f'data-led-number={led}'):  # v1.11
+                                ui.label(str(led)).classes('led-number').style(f'grid-row:span {end-first}').tooltip(f'LED {led}')  # v1.11
+                                for letter in letters:ui.label(letter).classes('rgb-letter')  # v1.11
+                    else:  # v1.11
+                        ui.label(f'{ch+1} {hsv_label}'.strip()).classes('cell data-cell').tooltip(tr({'H':'Farbton','S':'Sättigung','V':'Helligkeit'}.get(hsv_label,'Kanal-Nr.')))  # v1.11
                     # hint = ('H', 'S', 'V')[ch] if self.pattern.hsv and ch < 3 else ''  # v1.00  # v1.04 (entfallen)
                     hint = hsv_label  # v1.04
                     channel = self.pattern.channel_defs[ch]  # v1.00
-                    with ui.row().classes('cell data-cell designation-cell').style(f"background:{channel.background};color:{channel.foreground};--designation-fg:{channel.foreground};font-weight:{('700' if channel.bold else '400')}"):  # v1.00
+                    with ui.row().classes('cell data-cell designation-cell'+(' led-group-end' if group_end else '')).style(f"background:{channel.background};color:{channel.foreground};--designation-fg:{channel.foreground};font-weight:{('700' if channel.bold else '400')}"):  # v1.00
                         name_input = ui.input(value=channel.name, placeholder=hint, on_change=self.changed(lambda e, c=ch: setattr(self.pattern.channel_defs[c], 'name', str(e.value or '')))).props(f'dense borderless data-designation={ch}').classes('designation-input')  # v1.00
                         name_input.on('keydown.enter', lambda e, c=ch: ui.run_javascript(f'''setTimeout(() => {{ const el=document.querySelector('[data-designation="{c + 1}"] input'); if(el){{el.focus();el.select();}}}}, 0)'''))  # v1.00
                         with ui.context_menu():  # v1.00
                             for caption,color in CHANNEL_COLOR_PRESETS:  # v1.08
                                 with ui.menu_item(on_click=lambda c=ch,bg=color: self.set_channel_color(c,bg)):  # v1.08
-                                    ui.icon('square').style(f'color:{color};margin-right:8px')  # v1.08
+#                                    ui.icon('square').style(f'color:{color};margin-right:8px')  # v1.08 (entfallen)
+                                    ui.element('span').style(f'display:inline-block;width:18px;height:18px;flex-shrink:0;background-color:{color};border:1px solid #000000;box-sizing:border-box;margin-right:8px')  # v1.09
                                     ui.label(tr(caption))  # v1.08
                             ui.separator()  # v1.08
                             with ui.menu_item(on_click=lambda c=ch: self.choose_channel_color(c)):  # v1.00
@@ -935,7 +986,7 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
 #                         group = self.rgb_group(ch) if self.pattern.rgb_together and (not self.pattern.hsv) else None  # v1.00  # v1.05 (entfallen)
                         group = self.rgb_group(ch) if (self.pattern.rgb_together or self.pattern.hsv) else None  # v1.05
                         group_class = (' rgb-shared-anchor' if ch == group[0] else ' rgb-shared-member') if group else ''  # v1.00
-                        with ui.element('div').classes('cell data-cell pattern-data-cell' + group_class):  # v1.00
+                        with ui.element('div').classes('cell data-cell pattern-data-cell' + group_class+(' led-group-end' if group_end else '')):  # v1.00
                             visual = self.pattern_visual_html(ch, i)  # v1.00
                             # if visual: ui.html(visual, sanitize=False)  # v1.03 (entfallen)
                             visual_element = ui.html(visual or '', sanitize=False)  # v1.03

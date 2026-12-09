@@ -7,6 +7,7 @@
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   Beitrag auf 6.20 2026-12-09 moosbewohner: HEX/RGB-Darstellung von Titel und Farbeingabe gemeinsam umschalten.
 #   Beitrag auf 6.20 2026-12-08 moosbewohner: Vier direkte Bezeichnungsfarben im Timeline-Kontextmenü.
 #   1.39  2026-10-17  Reiter Patterngenerator (Runde 1): Anzeige der Tabelle, Aufbau erst beim ersten Oeffnen (build_patt, _PATT); Kopf eingefuegt; davor bis 1.38 nicht erfasst
 #   1.40  2026-10-17  Patterngenerator Runde 2: Bearbeiten, Werkzeugleiste, Beschreibung, Balken (Module web_pattgen, headless_pattgen)
@@ -781,7 +782,8 @@ REQUIRED_FILES = {  # v1.75
     "proggen/M07_COM_Port.py": "1.19", "proggen/F00_mainbuttons.py": "1.03",  # v5.48
     "_web/web_form_options.py": "1.75",  # v5.49
     # "ExcelAPI/XLA_Application.py": "1.25",  # v5.50  # v6.18 (entfallen)
-    "ExcelAPI/XLA_Application.py": "1.26",  # v6.18: RowDict ohne festgehaltenes Blatt (Zeilen duplizieren)
+#     "ExcelAPI/XLA_Application.py": "1.26",  # v6.18: RowDict ohne festgehaltenes Blatt (Zeilen duplizieren) (entfallen)
+    "ExcelAPI/XLA_Application.py": "1.27",  # v6.18: RowDict ohne festgehaltenes Blatt (Zeilen duplizieren)
     "_web/web_tabs.py": "1.38", "_web/web_form_house.py": "1.09", "_web/web_params.py": "1.20",  # v5.51
     "_web/web_table_sync.py": "1.10",  # v5.53
     "proggen/M06_Write_Header.py": "1.21", "proggen/M07_COM_Port.py": "1.20", "proggen/M08_ARDUINO.py": "1.39", "proggen/M18_Save_Load.py": "1.08",  # v5.54
@@ -875,8 +877,18 @@ REQUIRED_FILES = {  # v1.75
     "_web/timeline2/timeline_history_v32.py": "1.00", "_web/timeline2/timeline_validation_v33.py": "1.00", "_web/timeline2/timeline_columns_v36.py": "1.00",  # v6.09
     "_web/web_tabs.py": "1.45",  # v6.10
 #     "_web/web_timeline2.py": "1.01", "_web/web_timeline.py": "1.10", "_web/timeline_editor.py": "1.07", "_web/timeline_cells.py": "1.01",  # v6.15  # v6.20 Beitrag (entfallen)
-    "_web/web_timeline2.py": "1.01", "_web/web_timeline.py": "1.10", "_web/timeline_editor.py": "1.08", "_web/timeline_cells.py": "1.01",  # v6.20 Beitrag Farbmenü
-    "_web/timeline_bridge.py": "1.00", "_web/timeline_columns.py": "1.00", "_web/timeline_history.py": "1.00", "_web/timeline_validation.py": "1.00",  # v6.15
+#     "_web/web_timeline2.py": "1.01", "_web/web_timeline.py": "1.10", "_web/timeline_editor.py": "1.08", "_web/timeline_cells.py": "1.01",  # v6.20 Beitrag Farbmenü  # v6.20 Beitrag (entfallen)
+#     "_web/web_timeline2.py": "1.01", "_web/web_timeline.py": "1.10", "_web/timeline_editor.py": "1.08", "_web/timeline_cells.py": "1.02",  # v6.20 Beitrag Farbmenü (entfallen)
+#     "_web/web_timeline2.py": "1.01", "_web/web_timeline.py": "1.10", "_web/timeline_editor.py": "1.09", "_web/timeline_cells.py": "1.02",  # v6.20 Beitrag Farbmenü (entfallen)
+#     "_web/web_timeline2.py": "1.01", "_web/web_timeline.py": "1.10", "_web/timeline_editor.py": "1.10", "_web/timeline_cells.py": "1.02",  # v6.20 Beitrag Farbmenü (entfallen)
+#     "_web/web_timeline2.py": "1.01", "_web/web_timeline.py": "1.10", "_web/timeline_editor.py": "1.11", "_web/timeline_cells.py": "1.02",  # v6.20 Beitrag Farbmenü (entfallen)
+#     "_web/web_timeline2.py": "1.01", "_web/web_timeline.py": "1.10", "_web/timeline_editor.py": "1.12", "_web/timeline_cells.py": "1.02",  # v6.20 Beitrag Farbmenü (entfallen)
+#     "_web/web_timeline2.py": "1.01", "_web/web_timeline.py": "1.10", "_web/timeline_editor.py": "1.13", "_web/timeline_cells.py": "1.02",  # v6.20 Beitrag Farbmenü (entfallen)
+    "_web/web_timeline2.py": "1.01", "_web/web_timeline.py": "1.10", "_web/timeline_editor.py": "1.14", "_web/timeline_cells.py": "1.02",  # v6.20 Beitrag Farbmenü
+#     "_web/timeline_color_dialog.py": "1.00",  # v6.20 Beitrag HEX/RGB (entfallen)
+    "_web/timeline_color_dialog.py": "1.01",  # v6.20 Beitrag HEX/RGB
+#     "_web/timeline_bridge.py": "1.00", "_web/timeline_columns.py": "1.00", "_web/timeline_history.py": "1.00", "_web/timeline_validation.py": "1.00",  # v6.15 (entfallen)
+    "_web/timeline_bridge.py": "1.01", "_web/timeline_columns.py": "1.00", "_web/timeline_history.py": "1.00", "_web/timeline_validation.py": "1.00",  # v6.15
     "_web/timeline_pictures.py": "1.00", "_web/timeline_tabs.py": "1.00", "_web/web_pattgen.py": "1.26", "_web/web_sheet_tabs.py": "1.06",  # v6.15
 }  # v1.75
 FILE_PROBLEMS = []                                      # Zeilen der Abweichungen, gefuellt in main()  # v1.75

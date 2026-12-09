@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Installation und Betrieb
-*Datei-Version: 6.21 (2026-12-08), gilt für Version 6.20*
+*Datei-Version: 6.28 (2026-12-09), gilt für Version 6.20*
 Windows · macOS · Linux-Desktop · Raspberry Pi
 
 Der Programmgenerator läuft als Web-Oberfläche: Das Programm startet auf dem Rechner, an dem der Arduino per USB hängt, und
@@ -1891,3 +1891,19 @@ In der erzeugten Datei `LEDs_AutoProg.h` stehen beim **Schnellen Update** (ESP32
 ## Bezeichnungsfarben im Timeline Editor2
 
 Rechtsklick auf eine Kanalbezeichnung: Mit „Farbe Rot setzen“, „Farbe Grün setzen“, „Farbe Blau setzen“ oder „Farbe Gelb setzen“ färbst du das Feld direkt. „Farbe setzen“ öffnet die freie Farbauswahl, „Farbe entfernen“ setzt die Bezeichnung zurück. Die Kanalwerte des Musters bleiben unverändert.
+
+## HEX-/RGB-Farbauswahl im Timeline Editor2
+
+Eine Wertzelle rechts anklicken und **LED-Farbe wählen** öffnen. Unter **Farbformat** HEX oder RGB wählen: Überschrift, Eingabefeld und Farbwähler passen sich gemeinsam an. HEX wird beispielsweise als `#FF0000`, RGB als `rgb(255,0,0)` eingegeben. Der Formatwechsel erhält die gewählte Farbe. RGB-Werte müssen zwischen 0 und 255 liegen. Bei einer Fehlermeldung zuerst die Eingabe korrigieren, dann **Übernehmen** drücken. **Abbrechen** lässt die Kanalwerte unverändert.
+
+Die Standardfarben im Kontextmenü der Kanalbezeichnung sind Rot `#EB0000`, Grün `#00D200`, Blau `#0066D2` und Gelb `#FFE100`. Die Farbfelder im Menü sind schwarz umrahmt.
+
+Auch **Farbe setzen** im Kontextmenü einer Kanalbezeichnung öffnet den gemeinsamen HEX-/RGB-Farbwähler. Die Schriftfarbe passt sich dem Hintergrund an und bleibt beim erneuten Öffnen lesbar.
+
+Im RGB-Modus ab drei Ausgabekanälen steht die LED-Nummer einmal neben ihren R/G/B-Zeilen. Die stärkere Linie trennt die LEDs. Bei Start-Kanal Grün lautet jede Dreiergruppe G/B/R, bei Blau B/R/G. Im HSV-Modus bleibt die bisherige Nummerierung erhalten.
+
+Die erste LED umfasst bei jedem Start-Kanal die ersten drei Zeilen.
+
+Die Überschrift der gruppierten RGB-Nummern lautet **LED Nr.**.
+
+Beim Umschalten zwischen RGB und HSV werden Nummerierungsüberschrift und Kanalbeschriftungen gemeinsam aktualisiert, auch mit aktiven Goto-Startpunkten. Die internen Kanalnummern bleiben erhalten: 1–3 gehören zur ersten LED, 4–6 zur zweiten usw.

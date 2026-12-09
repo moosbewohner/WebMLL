@@ -1,11 +1,13 @@
-# Datei-Version: 1.05 (2026-12-08) - test_timeline_cells.py
+# Datei-Version: 1.08 (2026-12-09) - test_timeline_cells.py
 # Name: test_timeline_cells.py
 # Path: test_timeline_cells.py
-# Version: 1.05
-# Last Update: 2026-12-08
+# Version: 1.08
+# Last Update: 2026-12-09
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.08 2026-12-09 moosbewohner: HSV-Umschaltung mit Goto-Punkten und 15 Kanälen.
+#   1.06 2026-12-09 moosbewohner: RGB-Nummerierung bei allen Startkanälen und unvollständigen LEDs.
 #   1.05 2026-12-08 moosbewohner: Farbvorlagen speichern die Bezeichnung und behalten RGB-Werte; sieben Sprachen.
 #   1.04 2026-12-06 moosbewohner: Sofortige RGB/HSV-Umschaltung und Aktualisierungsreihenfolge prüfen.
 #   1.03 2026-12-06 moosbewohner: HSV-Gruppengrafik, Rampen und Startdreieck prüfen.
@@ -53,6 +55,21 @@ class CellTests(unittest.TestCase):  # v1.00
             with use_language(lang):  # v1.05
                 for caption,color in CHANNEL_COLOR_PRESETS:self.assertEqual(tr(caption),rows[caption][lang])  # v1.05
 
+    def test_channel_number_groups_keep_three_rows_for_every_start(self):  # v1.06
+        e=self.editor()  # v1.06
+        for start in StartChannel:  # v1.06
+            e.pattern.start=start  # v1.06
+            for count in (3,4,5,6,7):  # v1.06
+                e.pattern.channels=count  # v1.06
+                for ch in range(count):  # v1.06
+                    led,first,end,letters=e.channel_number_group(ch)  # v1.06
+                    self.assertEqual(led,ch//3+1)  # v1.07
+                    self.assertEqual(first,(ch//3)*3);self.assertEqual(end,min(first+3,count))  # v1.07
+                    self.assertTrue(first<=ch<end<=count)  # v1.06
+                    self.assertEqual(letters[ch-first],('R','G','B')[(int(start)+ch)%3])  # v1.06
+        e.pattern.hsv=True;self.assertIsNone(e.channel_number_group(0))  # v1.06
+        e.pattern.hsv=False;e.pattern.channels=2;self.assertIsNone(e.channel_number_group(0))  # v1.06
+
     def test_white_writes_15_to_three_rgb_channels_in_selected_step(self):  # v1.00
         e=self.editor();before=deepcopy(e.pattern)  # v1.00
         self.assertTrue(e.apply_rgb_color(1,4,'#ffffff'))  # v1.00
@@ -90,6 +107,25 @@ class CellTests(unittest.TestCase):  # v1.00
         graphic.set_content.assert_called_once_with('<svg></svg>');e.timeline.refresh.assert_not_called()  # v1.01
         source=(Path(__file__).parent/'_web/timeline_editor.py').read_text(encoding='utf-8')  # v1.01
         self.assertIn("value_input.on('blur', lambda e: self.refresh_cell_visuals())",source)  # v1.01
+
+    def test_goto_numbering_preserves_refresh_and_hsv_switch(self):  # v1.08
+        import asyncio  # v1.08
+        from contextlib import nullcontext  # v1.08
+        e=self.editor();e.root=nullcontext();e.pattern.goto_mode=base.GotoActivation.BUTTONS  # v1.08
+        e.pattern.steps=[Step(goto='SP',values=['8']*6),Step(goto='E',values=['0']*6),Step(goto='SP',values=['4']*6)]  # v1.08
+        e.pattern.channels=15;e.ensure_values();before=deepcopy(e.pattern.steps)  # v1.08
+        refresh=e.result  # v1.08
+        for i in range(len(e.pattern.steps)):e.goto_visual_html(i)  # v1.08
+        self.assertIs(e.result,refresh)  # v1.08
+        self.assertEqual(e.sequence_numbers(),{0:'Grundzustand',2:'1'})  # v1.08
+        self.assertEqual(e.target_numbers(),{0:1,2:2})  # v1.08
+        async def refreshed():pass  # v1.08
+        e.result.refresh=refreshed;e.timeline.refresh=refreshed  # v1.08
+        for value,expected in [('Ein',True),('Aus',False)]:  # v1.08
+            asyncio.run(e.set_hsv_mode(SimpleNamespace(value=value)))  # v1.08
+            self.assertEqual(e.pattern.hsv,expected)  # v1.08
+            self.assertEqual(e.pattern.steps,before)  # v1.08
+            self.assertEqual(e.channel_number_group(0) is None,expected)  # v1.08
 
     def test_hsv_toggle_awaits_both_refreshes_without_cell_edit(self):  # v1.04
         import asyncio  # v1.04

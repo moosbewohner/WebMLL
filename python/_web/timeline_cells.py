@@ -1,11 +1,12 @@
-# Datei-Version: 1.01 (2026-12-06) - timeline_cells.py
+# Datei-Version: 1.02 (2026-12-09) - timeline_cells.py
 # Name: timeline_cells.py
 # Path: _web/timeline_cells.py
-# Version: 1.01
-# Last Update: 2026-12-06
+# Version: 1.02
+# Last Update: 2026-12-09
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.02 2026-12-09 moosbewohner: HEX/RGB-Format des Farbdialogs einheitlich umschalten.
 #   1.01 2026-12-06 moosbewohner: Grafik ohne Neuaufbau der Eingaben und Kontextmenüs aktualisieren.
 #   1.00 2026-12-06 moosbewohner: Werte-Kontextmenü und RGB-Farbauswahl mit Bitstufen, Undo und Zwischenablage.
 import re  # v1.00
@@ -13,6 +14,7 @@ from functools import partial  # v1.00
 from nicegui import ui  # v1.00
 from _web import web_dialogs  # v1.00
 from _web.web_i18n import tr  # v1.00
+from _web.timeline_color_dialog import show_color_dialog  # v1.02
 
 class TimelineCellMenuMixin:  # v1.00
     def refresh_cell_visuals(self):  # v1.01
@@ -53,14 +55,15 @@ class TimelineCellMenuMixin:  # v1.00
         target=self.pattern.steps[step]  # v1.00
         initial='#%02x%02x%02x'%self.rgb_at(self.rgb_group(channel),step)  # v1.00
         with self.root:  # v1.00
-            with ui.dialog().props('persistent') as dialog,ui.card().classes('w-[420px] max-w-full'):  # v1.00
-                ui.label(tr('RGB-Farbe für Schritt {step}',step=step+1)).classes('text-h6')  # v1.00
-                color=web_dialogs.color_input(ui,label=tr('Farbe'),value=initial).classes('w-full')  # v1.00
-                with ui.row().classes('justify-end w-full'):  # v1.00
-                    ui.button(tr('Abbrechen'),on_click=lambda:dialog.submit(None)).props('flat').classes('mll-cancel')  # v1.00
-                    ui.button(tr('Übernehmen'),on_click=lambda:dialog.submit(color.value)).props('color=primary')  # v1.00
-            chosen=await dialog  # v1.00
-            web_dialogs.safe_delete(dialog)  # v1.00
+#             with ui.dialog().props('persistent') as dialog,ui.card().classes('w-[420px] max-w-full'):  # v1.00  # v1.02 (entfallen)
+#                 ui.label(tr('RGB-Farbe für Schritt {step}',step=step+1)).classes('text-h6')  # v1.00  # v1.02 (entfallen)
+#                 color=web_dialogs.color_input(ui,label=tr('Farbe'),value=initial).classes('w-full')  # v1.00  # v1.02 (entfallen)
+#                 with ui.row().classes('justify-end w-full'):  # v1.00  # v1.02 (entfallen)
+#                     ui.button(tr('Abbrechen'),on_click=lambda:dialog.submit(None)).props('flat').classes('mll-cancel')  # v1.00  # v1.02 (entfallen)
+#                     ui.button(tr('Übernehmen'),on_click=lambda:dialog.submit(color.value)).props('color=primary')  # v1.00  # v1.02 (entfallen)
+#             chosen=await dialog  # v1.00  # v1.02 (entfallen)
+#             web_dialogs.safe_delete(dialog)  # v1.00  # v1.02 (entfallen)
+            chosen,self._color_format=await show_color_dialog(initial,step,getattr(self,'_color_format','RGB'))  # v1.02
             if chosen and step<len(self.pattern.steps) and self.pattern.steps[step] is target:  # v1.00
                 self.apply_rgb_color(step,channel,chosen)  # v1.00
 

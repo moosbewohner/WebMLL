@@ -3056,3 +3056,9 @@ Farbe Rot setzen;Set red color;Rode kleur instellen;Définir la couleur rouge;Im
 Farbe Grün setzen;Set green color;Groene kleur instellen;Définir la couleur verte;Imposta colore verde;Establecer color verde;Sæt grøn farve
 Farbe Blau setzen;Set blue color;Blauwe kleur instellen;Définir la couleur bleue;Imposta colore blu;Establecer color azul;Sæt blå farve
 Farbe Gelb setzen;Set yellow color;Gele kleur instellen;Définir la couleur jaune;Imposta colore giallo;Establecer color amarillo;Sæt gul farve
+HEX-Farbe für Schritt {step};HEX color for step {step};HEX-kleur voor stap {step};Couleur HEX pour l’étape {step};Colore HEX per il passo {step};Color HEX para el paso {step};HEX-farve til trin {step}
+HEX-Farbe;HEX color;HEX-kleur;Couleur HEX;Colore HEX;Color HEX;HEX-farve
+RGB-Farbe;RGB color;RGB-kleur;Couleur RGB;Colore RGB;Color RGB;RGB-farve
+Farbformat;Color format;Kleurformaat;Format de couleur;Formato colore;Formato de color;Farveformat
+Bitte eine HEX-Farbe (#RRGGBB) oder RGB-Werte (0 bis 255) im gewählten Format eingeben.;Enter a HEX color (#RRGGBB) or RGB values (0 to 255) in the selected format.;Voer een HEX-kleur (#RRGGBB) of RGB-waarden (0 tot 255) in het gekozen formaat in.;Saisissez une couleur HEX (#RRGGBB) ou des valeurs RGB (0 à 255) dans le format choisi.;Inserisci un colore HEX (#RRGGBB) o valori RGB (da 0 a 255) nel formato scelto.;Introduce un color HEX (#RRGGBB) o valores RGB (de 0 a 255) en el formato seleccionado.;Indtast en HEX-farve (#RRGGBB) eller RGB-værdier (0 til 255) i det valgte format.
+LED Nr.;LED no.;LED-nr.;N° LED;N. LED;N.º LED;LED-nr.

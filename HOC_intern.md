@@ -1,4 +1,4 @@
-Datei-Version: 1.209 (2026-12-08) - HOC_intern.md
+Datei-Version: 1.216 (2026-12-09) - HOC_intern.md
 Stand: Version 6.20
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -8,6 +8,44 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## Beitrag: HSV-Wechsel mit Goto-Punkten (2026-12-09, Basis 6.20)
+
+Bei aktiver Goto-Grafik überschrieben sequence_numbers und target_numbers die refreshable-Methode result durch ein Dictionary. Nach dem Speichern der HSV-Auswahl brach set_hsv_mode mit AttributeError ab, bevor die Tabelle aktualisiert wurde. timeline_editor.py 1.14 verwendet lokale Nummern-Dictionaries. Der Fehler betraf auch weitere Ergebnis-Aktualisierungen nach Goto-Darstellung. test_timeline_cells.py 1.08 ergänzt einen Regressionstest mit 15 Kanälen und Goto-Start-/Sprungpunkten: Ergebnisfunktion bleibt erhalten, HSV ein/aus funktioniert, Kanalwerte bleiben unverändert. 71 Tests erfolgreich. Browser: 15 Kanäle, Goto Taster, RGB → HSV zeigt Kanal-Nr. und H/S/V; zurück zeigt fünf LED-Gruppen. Keine Hardwareprüfung oder plattformübergreifende Laufzeitmessung. Interne Kanalnummern und Musterwerte unverändert.
+
+## Beitrag: LED-Nummer beschriften (2026-12-09, Basis 6.20)
+
+Die gruppierte RGB-Nummerierung heißt jetzt „LED Nr.“. HSV und einzelne Kanäle behalten „Kanal-Nr.“. timeline_editor.py 1.13; Beschriftung in allen sieben Sprachen ergänzt. Releaseversion unverändert.
+
+## Beitrag: drei Zeilen je LED bei jedem Startkanal (2026-12-09, Basis 6.20)
+
+Die Nummerierungsgruppen beginnen immer bei der ersten Tabellenzeile und umfassen jeweils drei Zeilen. Start Grün ergibt G/B/R, Start Blau B/R/G. Nur die letzte Gruppe kann bei nicht durch drei teilbarer Kanalzahl kürzer sein. timeline_editor.py 1.12; test_timeline_cells.py 1.07 prüft die Gruppengrenzen bei allen Startkanälen. Die Änderung betrifft Nummerierung und Trennlinien; RGB-Werteberechnung unverändert.
+
+## Beitrag: gruppierte LED-Nummerierung (2026-12-09, Basis 6.20)
+
+timeline_editor.py 1.11 zeigt im RGB-Modus (mindestens drei Kanäle, HSV aus) die physische LED-Nummer einmal über den zugehörigen Zeilen, daneben R/G/B. Startkanal und unvollständige Randgruppen werden berücksichtigt; die Gruppengrenze erhält eine stärkere Linie. HSV und ein/zwei Kanäle behalten die bisherige Nummerierung. Der Startkanal-Handler speichert vor dem Neuzeichnen. Kanalwerte und Bezeichnungsfarben bleiben unverändert. test_timeline_cells.py 1.06 prüft alle Startkanäle und Randgruppen. Browser: Ausrichtung und Trennlinien bei Rot geprüft; Startkanalwechsel im Browser noch nicht abschließend bestätigt. Keine Hardwareprüfung. Lokale Testinstallation, keine Veröffentlichung.
+
+## Beitrag: lesbare Bezeichnungen und gemeinsamer Farbwähler (2026-12-09, Basis 6.20)
+
+Die originale bedingte Formatierung setzt nach der Neuberechnung die Bezeichnungsschrift auf Schwarz zurück. timeline_bridge.py 1.01 stellt die gewählte Schriftfarbe anschließend wieder her und sichert beim Einlesen dunkler Hintergründe die Lesbarkeit auch für bisher gespeicherte Tabellen. ExcelAPI/XLA_Application.py 1.27 liest Font.Color aus der tatsächlichen Zellformatierung, damit auch der originale Dateiexport die Schriftfarbe erhält. timeline_editor.py 1.10 verwendet für „Farbe setzen“ denselben HEX-/RGB-Dialog wie für LED-Werte; timeline_color_dialog.py 1.01 ergänzt den passenden Titel. test_timeline_v37.py 1.03 prüft Schriftfarbe nach erneutem Lesen und Dateiexport/-import; beide Prüfungen scheiterten vor der Korrektur. Alle 69 Timeline-/Ansichtstests bestehen. Keine Hardwareprüfung oder erneute Browserprüfung. webmobaledlib.py bleibt 6.20; Mindestversionen angepasst.
+
+## Beitrag: Standardfarben im Kontextmenü (2026-12-09, Basis 6.20)
+
+Die vier Farbfelder verwenden jetzt Rot #EB0000, Grün #00D200, Blau #0066D2 und Gelb #FFE100. Nur die Farbfelder erhalten einen schwarzen 1-Pixel-Rahmen. Menütexte und Bezeichnungsfelder erhalten keinen zusätzlichen Rahmen. timeline_editor.py 1.09; webmobaledlib.py weiterhin 6.20 mit aktualisierter Mindestversion. Geprüft: 69 Timeline-/Ansichtstests erfolgreich; Farbauswahl und Speicherung abgedeckt. Rahmen über den Stil der vier Farbfelder begrenzt; keine erneute Browserprüfung.
+
+## Beitrag: einheitlicher HEX-/RGB-Farbdialog (2026-12-09, Basis 6.20)
+
+Im Timeline Editor2 zeigte die Überschrift RGB, während das Eingabefeld und der unabhängig umschaltbare Farbwähler HEX verwenden konnten. Ein gemeinsamer Schalter „Farbformat“ steuert jetzt Überschrift, Eingabefeld und Farbwähler. Der Formatwechsel erhält die Farbe unverändert. Ungültige Eingaben sperren das Übernehmen; Abbrechen verändert keine Kanalwerte. Die vorhandene Umrechnung auf die eingestellte Helligkeitsauflösung bleibt erhalten. Der allgemeine Farbdialog anderer Programmteile bleibt unverändert.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/timeline_cells.py | 1.02 | Schrittfarbe über gemeinsamen HEX-/RGB-Dialog auswählen |
+| _web/timeline_color_dialog.py | 1.00 | Formatmodell, Validierung und gemeinsamer Farbdialog |
+| test_timeline_color_dialog.py | 1.00 | Farbtreue, Grenzwerte und tatsächliche Übersetzungen |
+| webmobaledlib.py | 6.20 | Mindestversionen; Releaseversion unverändert |
+| csv/Web_Languages.csv | Katalog | Fünf Texte in DE/EN/NL/FR/IT/ES/DA, UTF-8 mit BOM |
+
+Geprüft: 69 Timeline-/Ansichtstests unter Windows. Im Browser RGB → HEX → RGB, Eingabefehler mit gesperrtem Übernehmen, Format des Farbwählers und Übernahme von rgb(10,20,30) als drei Kanalwerte geprüft. Nicht geprüft: Linux/macOS, NiceGUI 3 und Hardware. Lokale Windows-Installation mit Sicherung; keine Veröffentlichung oder VM-Installation dieses Beitrags.
 
 ## Beitrag: direkte Farben der Kanalbezeichnung (2026-12-08, Basis 6.20)
 

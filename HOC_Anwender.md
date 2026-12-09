@@ -1,9 +1,44 @@
-Datei-Version: 1.212 (2026-12-08) - HOC_Anwender.md
+Datei-Version: 1.219 (2026-12-09) - HOC_Anwender.md
 Stand: Version 6.20
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Beitrag: HSV-Wechsel mit Goto-Punkten (2026-12-09, Basis 6.20)
+
+Korrekturen:
+- RGB-/HSV-Umschalten funktioniert auch bei aktiver Goto-Tabelle. Die Umschaltung brach bisher ab und ließ die alte Darstellung stehen.
+- Interne Kanalnummern und Werte bleiben unverändert; LED-Nummern sind nur die Anzeige.
+
+## Beitrag: LED-Nummer beschriften (2026-12-09, Basis 6.20)
+
+Die gruppierte RGB-Nummerierung heißt jetzt „LED Nr.“. HSV und einzelne Kanäle behalten „Kanal-Nr.“. timeline_editor.py 1.13; Beschriftung in allen sieben Sprachen ergänzt. Releaseversion unverändert.
+
+## Beitrag: drei Zeilen je LED bei jedem Startkanal (2026-12-09, Basis 6.20)
+
+Die Nummerierungsgruppen beginnen immer bei der ersten Tabellenzeile und umfassen jeweils drei Zeilen. Start Grün ergibt G/B/R, Start Blau B/R/G. Nur die letzte Gruppe kann bei nicht durch drei teilbarer Kanalzahl kürzer sein. timeline_editor.py 1.12; test_timeline_cells.py 1.07 prüft die Gruppengrenzen bei allen Startkanälen. Die Änderung betrifft Nummerierung und Trennlinien; RGB-Werteberechnung unverändert.
+
+## Beitrag: gruppierte LED-Nummerierung (2026-12-09, Basis 6.20)
+
+Neue Funktionen:
+- Testweise gruppierte LED-Nummern mit R/G/B und Trennlinien im RGB-Modus. Die Farbkanalzuordnung berücksichtigt den Start-Kanal.
+
+## Beitrag: lesbare Bezeichnungen und gemeinsamer Farbwähler (2026-12-09, Basis 6.20)
+
+Weiße Schrift auf dunklen Kanalbezeichnungen bleibt nach Rückkehr und Dateiexport/-import lesbar. „Farbe setzen“ bietet denselben HEX-/RGB-Farbwähler wie „LED-Farbe wählen“.
+
+## Beitrag: Standardfarben im Kontextmenü (2026-12-09, Basis 6.20)
+
+Die vier Standardfarben wurden angepasst. Schwarze Rahmen um die Farbfelder erleichtern die Unterscheidung vom Hintergrund.
+
+## Beitrag: HEX-/RGB-Farbauswahl (2026-12-09, Basis 6.20)
+
+Neue Funktionen:
+- „LED-Farbe wählen“ im Timeline Editor2 bietet eine gemeinsame Auswahl zwischen HEX und RGB.
+
+Korrekturen:
+- Überschrift, Eingabefeld und Farbwähler zeigen dasselbe Format. Beim Umschalten bleibt die Farbe erhalten; ungültige Werte lassen sich nicht übernehmen.
 
 ## Beitrag: direkte Bezeichnungsfarben (2026-12-08, Basis 6.20)
 

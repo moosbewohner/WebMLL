@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 4.78 (2026-12-08), gilt für Version 6.20*
+*Datei-Version: 4.85 (2026-12-09), gilt für Version 6.20*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
@@ -607,3 +607,17 @@ Rückmeldungen an den Entwickler (Kontakt siehe GitHub-Seite des Projekts: <http
 498. **Zeilen mit der Maus markieren (6.19/6.20, zu prüfen):** Gleich nach dem Öffnen einer Tabelle (ohne vorher zu klicken) die linke Maustaste auf der Zeilennummer einer Zeile drücken, einige Zeilen nach unten (und ein zweites Mal nach oben) ziehen und loslassen. Erwartung: Alle Zeilen dazwischen sind markiert, am Rand rollt die Tabelle mit; „Kopieren“ und „Zeilen duplizieren“ wirken auf alle markierten Zeilen. Ein einfacher Klick markiert wieder eine Zeile. Bitte auch mit Python 3.10 prüfen.
 
 499. **Direkte Bezeichnungsfarben im Timeline Editor2 (Beitrag auf 6.20):** Kanalbezeichnung rechts anklicken und nacheinander Rot, Grün, Blau und Gelb setzen. Färbt sich nur das gewählte Bezeichnungsfeld sofort? Bleiben die Kanalwerte unverändert und die Farben nach Speichern/Neustart erhalten? Sind Grün/Gelb mit schwarzer Schrift lesbar? Funktionieren Rückgängig, freie Farbauswahl und Farbe entfernen weiterhin?
+
+500. **HEX-/RGB-Farbdialog im Timeline Editor2 (Beitrag auf 6.20):** Über „LED-Farbe wählen“ rgb(12,34,56) eingeben, auf HEX wechseln (#0C2238), zurück zu RGB. Stimmen Überschrift, Feld und Farbwähler überein und bleibt die Farbe erhalten? RGB-Grenzen 0/255 prüfen; bei 256 muss Übernehmen gesperrt sein. Gültige Farbe übernehmen: entsprechen die drei Kanalwerte der eingestellten Helligkeitsauflösung? Ändert Abbrechen keine Werte?
+
+501. **Standardfarben im Timeline-Kontextmenü:** Entsprechen Rot/Grün/Blau/Gelb den Werten #EB0000/#00D200/#0066D2/#FFE100? Haben nur die vier Farbfelder einen schwarzen Rahmen? Bleiben Grün/Gelb nach Auswahl mit schwarzer Schrift lesbar?
+
+502. **Schriftfarbe und Bezeichnungs-Farbwähler:** Bezeichnung schwarz färben und Text eingeben. Bleibt die Schrift nach Neuberechnung, Reiterwechsel, Speichern/Neustart und Pattern-Dateiexport/-import weiß? Öffnet „Farbe setzen“ denselben HEX-/RGB-Farbwähler wie „LED-Farbe wählen“? Bleiben bei Abbrechen Hintergrund und Kanalwerte unverändert?
+
+503. **Gruppierte LED-Nummern (lokaler Test):** Steht jede LED-Nummer mittig neben ihren Farbkanälen? Stimmen Gruppen und Trennlinien bei Rot, Grün, Blau und unvollständiger letzter LED? Bleiben HSV-Nummern, Werte und Bezeichnungsfarben unverändert? Aktualisiert ein Startkanalwechsel die Darstellung sofort?
+
+504. **LED-Grenzen:** Bleiben bei Start Grün und Blau jeweils Zeile 1–3 LED 1, Zeile 4–6 LED 2 usw., mit G/B/R beziehungsweise B/R/G?
+
+505. **Nummerierungsüberschrift:** Heißt die gruppierte RGB-Nummerierung „LED Nr.“ und bleibt bei HSV „Kanal-Nr.“ erhalten? Auch in anderer Sprache prüfen.
+
+506. **RGB/HSV mit Goto:** Beispiel mit 15 Kanälen und mehreren Start-/Sprungpunkten öffnen. Zeigt HSV nach Umschalten Kanal-Nr. und H/S/V, zurück zu RGB fünf LED-Gruppen? Funktionieren weitere Zelländerungen? Bleiben Kanalwerte unverändert und fehlt der Fehler „dict object has no attribute refresh“ im Log?

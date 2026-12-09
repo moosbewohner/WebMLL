@@ -1,11 +1,12 @@
-# Datei-Version: 1.02 (2026-12-04) - test_timeline_v37.py
+# Datei-Version: 1.03 (2026-12-09) - test_timeline_v37.py
 # Name: test_timeline_v37.py
 # Path: test_timeline_v37.py
-# Version: 1.02
-# Last Update: 2026-12-04
+# Version: 1.03
+# Last Update: 2026-12-09
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.03 2026-12-09 moosbewohner: Schriftfarbe nach erneutem Lesen und Dateiexport/-import erhalten.
 #   1.02 2026-12-04 moosbewohner: Proportionale Bildskalierung auf Spaltenbreite und unveränderte Quelle prüfen.
 #   1.01 2026-12-04 moosbewohner: Bildspalten, Größen und gemeinsamer Bildlauf mit der Timeline geprüft.
 #   1.00 2026-12-04 moosbewohner: V37-Referenzen und echte WebMLL-Dateianbindung geprüft.
@@ -162,6 +163,7 @@ class WorkbookTests(unittest.TestCase):  # v1.00
         self.assertIn('LED_Tab¯Rot¯111',text)  # v1.00
         self.assertIn('Dauer¯750',text)  # v1.00
         self.assertIn('i255',text)  # v1.00
+        self.assertEqual(read_pattern(self.page,self.ws).channel_defs[0].foreground.upper(),'#FFFFFF')  # v1.03
         self.assertNotIn("[''",text)  # v1.00
 
     def test_shrinking_columns_clears_previous_values(self):  # v1.00
@@ -189,6 +191,7 @@ class WorkbookTests(unittest.TestCase):  # v1.00
         self.assertEqual(q.steps[0].values[0],'111')  # v1.00
         self.assertEqual(q.steps[0].duration,'750')  # v1.00
         self.assertEqual(q.channel_defs[0].background.upper(),'#FF0000')  # v1.00
+        self.assertEqual(q.channel_defs[0].foreground.upper(),'#FFFFFF')  # v1.03
 
     def test_existing_activation_parameters_survive_unrelated_edit(self):  # v1.00
         from ExcelAPI import XLA_Application as X02  # v1.00

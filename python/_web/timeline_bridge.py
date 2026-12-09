@@ -1,11 +1,12 @@
-# Datei-Version: 1.00 (2026-12-04) - timeline_bridge.py
+# Datei-Version: 1.01 (2026-12-09) - timeline_bridge.py
 # Name: timeline_bridge.py
 # Path: _web/timeline_bridge.py
-# Version: 1.00
-# Last Update: 2026-12-04
+# Version: 1.01
+# Last Update: 2026-12-09
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.01 2026-12-09 moosbewohner: Bezeichnungsschriftfarbe in originaler Zellformatierung speichern.
 #   1.00 2026-12-04 moosbewohner: Timeline v37 an die originale Pattern-Arbeitsmappe angebunden.
 from dataclasses import asdict  # v1.00
 import json  # v1.00
@@ -75,6 +76,9 @@ def read_pattern(page, ws):  # v1.00
             hl=ws.tksheet.get_highlighted_cells().get((row,4))  # v1.00
             bg=ws.tksheet.getColorAt(row,4) or '#FFFFFF'  # v1.00
             fg=getattr(hl,'fg',None) or '#000000'  # v1.00
+            if fg.upper()=='#000000' and re.fullmatch(r'#[0-9A-Fa-f]{6}',bg) and bg.upper() not in ('#00FF00','#00D200','#FFE100'):  # v1.01
+                red,green,blue=(int(bg[i:i+2],16) for i in (1,3,5))  # v1.01
+                fg='#000000' if (299*red+587*green+114*blue)>=160000 else '#FFFFFF'  # v1.01
             p.channel_defs.append(Channel(name=str(cell(row+1)),background=bg,foreground=fg,row_height=str(ws.tksheet.data_row_height(row))))  # v1.00
         return p  # v1.00
 
@@ -125,6 +129,7 @@ def write_pattern(page,ws,pattern,previous):  # v1.00
                     put(50+r,i+6,value)  # v1.00
             for r,channel in enumerate(pattern.channel_defs[:pattern.channels]):  # v1.00
                 put(50+r,5,channel.name)  # v1.00
+                ws.Cells(50+r,5).Font.Color=channel.foreground  # v1.01
                 ws.tksheet.highlight((49+r,4),bg=channel.background,fg=channel.foreground)  # v1.00
                 ws.tksheet.data_row_height(49+r,number(channel.row_height,15))  # v1.00
             ws.RGB_LED_CheckBox.Value=pattern.rgb_together  # v1.00
@@ -133,3 +138,7 @@ def write_pattern(page,ws,pattern,previous):  # v1.00
             X02.Application.EnableEvents=events  # v1.00
         # One original calculation updates the result, macro and Goto activation together.  # v1.00
         ws.EventWSchanged(X02.CRange(5,5,ws=ws))  # v1.00
+
+        # Die originale bedingte Formatierung setzt die Textspalte auf Schwarz zurück.  # v1.01
+        for r,channel in enumerate(pattern.channel_defs[:pattern.channels]):  # v1.01
+            ws.tksheet.highlight((49+r,4),fg=channel.foreground)  # v1.01
