@@ -1,11 +1,13 @@
-# Datei-Version: 1.12 (2026-12-24) - timeline_editor.py
+# Datei-Version: 1.13 (2026-12-26) - timeline_editor.py
 # Name: timeline_editor.py
 # Path: _web/timeline_editor.py
-# Version: 1.12
-# Last Update: 2026-12-24
+# Version: 1.13
+# Last Update: 2026-12-26
 # Author: Michael (raily74), moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.13 2026-12-25 moosbewohner: Ergebnis je Eingabe einmal aktualisieren; Startpunkte nur beim Ein-/Ausblenden der Zeile neu aufbauen.
+#   1.13 2026-12-26 moosbewohner: Kanalzahl erst bei Enter/Verlassen oder zwei Sekunden nach Mausklick übernehmen; lange Zeiten im eigenständigen Compiler korrekt kodieren.
 #   1.12  2026-12-24  Version 6.64 (Issue 241): auskommentierte alte Zeilen (vor 6.20 entfallen) entfernt
 #   1.11 2026-12-22 moosbewohner: Manuelles Viertelgeschwindigkeits-Häkchen entfernen; farbige Schritt-Pfeile, mittige Startmarken und lesbare Tabellen in beiden Dunkelmodi.
 #   1.10 2026-12-17 Harold Linke: Version 6.39: Einträge des Kontextmenüs der Goto-Zeile (Neuer Startpunkt, Sprungziel, Springen zu …, Sequenz beenden) laufen durch tr(); vorher standen sie mit dem Zeichen davor nie in der Sprache der Oberfläche.
@@ -24,6 +26,11 @@
 STEP_HEADER_COLORS = ('#FFE054', '#EF8733', '#EA3323', '#EA337F', '#EA33F7', '#7626F5', '#0000F5', '#377EF7', '#75FBFD', '#75FB8E', '#64D940', '#A1FC4E')  # v1.11
 
 from dataclasses import dataclass, field  # v1.00
+import asyncio  # v1.13
+from types import SimpleNamespace  # v1.13
+from nicegui import background_tasks  # v1.13
+from pattern_timebase import encoded_times  # v1.13
+from _web.web_busy import busy  # v1.13
 from enum import Enum, IntEnum  # v1.00
 from typing import List  # v1.00
 import re  # v1.00
@@ -210,12 +217,22 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
         if self.activation_issues():return  # v1.08
         self.on_change(self.pattern)  # v1.00
 
+    def refresh_result(self):  # v1.13
+        """Während eines Eingabe-Callbacks übernimmt changed() die einmalige Aktualisierung."""  # v1.13
+        if not getattr(self,'_change_callback_active',False):  # v1.13
+            return self.result.refresh()  # v1.13
+
     def changed(self, callback):  # v1.00
 
         def handle(event):  # v1.00
-            value = callback(event)  # v1.00
+            # value = callback(event)  # v1.00  # v1.13 (entfallen)
+            active=getattr(self,'_change_callback_active',False)  # v1.13
+            self._change_callback_active=True  # v1.13
+            try:value=callback(event)  # v1.13
+            finally:self._change_callback_active=active  # v1.13
             self.commit()  # v1.00
-            self.result.refresh()  # v1.08
+            # self.result.refresh()  # v1.08  # v1.13 (entfallen)
+            self.refresh_result()  # v1.08  # v1.13
             return value  # v1.00
         return handle  # v1.00
 
@@ -237,25 +254,35 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
             with ui.element('section').classes('cardx'):  # v1.00
                 ui.label('Bezeichnung').classes('heading')  # v1.00
 #                 ui.input('Makroname', value=self.pattern.name, on_change=self.changed(lambda e: (setattr(self.pattern, 'name', e.value or ''), self.result.refresh()))).props('outlined dense').classes('w-full field')  # v1.08  # v1.08 (entfallen)
-                macro_name=ui.input('Makroname', value=self.pattern.name, on_change=self.changed(lambda e: (setattr(self.pattern, 'name', e.value or ''), self.result.refresh()))).props('outlined dense').classes('w-full field')  # v1.08
+                # macro_name=ui.input('Makroname', value=self.pattern.name, on_change=self.changed(lambda e: (setattr(self.pattern, 'name', e.value or ''), self.result.refresh()))).props('outlined dense').classes('w-full field')  # v1.08  # v1.13 (entfallen)
+                macro_name=ui.input('Makroname', value=self.pattern.name, on_change=self.changed(lambda e: (setattr(self.pattern, 'name', e.value or ''), self.refresh_result()))).props('outlined dense').classes('w-full field')  # v1.08  # v1.13
                 macro_name.on('keydown.enter',js_handler='event => { event.preventDefault(); event.target.blur(); }')  # v1.08
                 ui.label('RGB-LED (WS2811 oder WS2812)').classes('heading section-gap')  # v1.00
                 with ui.row().classes('w-full gap-2 no-wrap'):  # v1.00
                     ui.select(list(START), value=next(k for k,v in START.items() if v == self.pattern.start), label='Start-Kanal', on_change=self.set_start_channel).props('outlined dense').classes('w-1/2')  # v1.08
-                    ui.number('Ausgabekanäle', value=self.pattern.channels, min=1, max=255, on_change=self.changed(lambda e: self.set_channels(e.value))).props('outlined dense').classes('w-1/2').tooltip('Anzahl der benötigten Ausgabekanäle. Jeweils drei pro WS2811/WS2812; 1 bis 255 zulässig.')  # v1.00
+                    # ui.number('Ausgabekanäle', value=self.pattern.channels, min=1, max=255, on_change=self.changed(lambda e: self.set_channels(e.value))).props('outlined dense').classes('w-1/2')  # v1.00  # v1.13 (entfallen)
+                    self.channel_input=ui.number('Ausgabekanäle',value=self.pattern.channels,min=1,max=255,on_change=self.channel_number_changed).props('outlined dense').classes('w-1/2')  # v1.13
+                    self.channel_input.tooltip(tr('Kanalzahl mit Enter oder beim Verlassen übernehmen. Mauspfeile: zwei Sekunden nach dem letzten Klick.'))  # v1.13
+                    self.channel_input.on('keydown',self.channel_number_key,args=['key'])  # v1.13
+                    self.channel_input.on('pointerdown',self.channel_number_pointer,args=[])  # v1.13
+                    self.channel_input.on('wheel',self.channel_number_pointer,args=[])  # v1.13
+                    self.channel_input.on('blur',self.channel_number_blur,args=[])  # v1.13
                 ui.label('Darstellung').classes('heading section-gap')  # v1.00
                 with ui.row().classes('w-full gap-2 no-wrap'):  # v1.00
                     ui.select(['Ein', 'Aus'], value='Ein' if self.pattern.graphic else 'Aus', label='Grafische Anzeige', on_change=self.changed(lambda e: (setattr(self.pattern, 'graphic', e.value == 'Ein'), self.timeline.refresh()))).props('outlined dense').classes('w-1/2')  # v1.00
                     ui.select(['separat', 'gemeinsam'], value='gemeinsam' if self.pattern.rgb_together else 'separat', label='RGB-Kanäle darstellen', on_change=self.set_rgb_display).props('outlined dense').classes('w-1/2')  # v1.08
             with ui.element('section').classes('cardx'):  # v1.00
                 ui.label('Helligkeit').classes('heading')  # v1.00
-                ui.select(list(LEVELS), value=str(1 << self.pattern.bits), label='Helligkeitswerte', on_change=self.changed(lambda e: (setattr(self.pattern, 'bits', LEVELS[e.value]), self.result.refresh(), self.timeline.refresh()))).props('outlined dense').classes('w-full field').tooltip('Mehr Stufen ermöglichen feinere Übergänge, benötigen aber mehr Speicher. 2 = Ein/Aus; 4 = 25-%-Schritte; 256 = maximale Feinheit.')  # v1.00
+                # ui.select(list(LEVELS), value=str(1 << self.pattern.bits), label='Helligkeitswerte', on_change=self.changed(lambda e: (setattr(self.pattern, 'bits', LEVELS[e.value]), self.result.refresh(), self.timeline.refresh()))).props('outlined dense').classes('w-full field').tooltip('Mehr Stufen ermöglichen feinere Übergänge, benötigen aber mehr Speicher. 2 = Ein/Aus; 4 = 25-%-Schritte; 256 = maximale Feinheit.')  # v1.00  # v1.13 (entfallen)
+                ui.select(list(LEVELS), value=str(1 << self.pattern.bits), label='Helligkeitswerte', on_change=self.changed(lambda e: (setattr(self.pattern, 'bits', LEVELS[e.value]), self.refresh_result(), self.timeline.refresh()))).props('outlined dense').classes('w-full field').tooltip('Mehr Stufen ermöglichen feinere Übergänge, benötigen aber mehr Speicher. 2 = Ein/Aus; 4 = 25-%-Schritte; 256 = maximale Feinheit.')  # v1.00  # v1.13
                 for label, attr, val in [('Minimale Helligkeit', 'minimum', 0), ('Maximale Helligkeit', 'maximum', 128), ('Helligkeit inaktiv', 'inactive', 0)]:  # v1.00
-                    ui.number(label, value=getattr(self.pattern,attr), min=0, max=255, on_change=self.changed(lambda e, a=attr, d=val: (setattr(self.pattern, a, self.integer(e.value, 0, 255, d)), self.result.refresh()))).props('outlined dense').classes('w-full field')  # v1.00
+                    # ui.number(label, value=getattr(self.pattern,attr), min=0, max=255, on_change=self.changed(lambda e, a=attr, d=val: (setattr(self.pattern, a, self.integer(e.value, 0, 255, d)), self.result.refresh()))).props('outlined dense').classes('w-full field')  # v1.00  # v1.13 (entfallen)
+                    ui.number(label, value=getattr(self.pattern,attr), min=0, max=255, on_change=self.changed(lambda e, a=attr, d=val: (setattr(self.pattern, a, self.integer(e.value, 0, 255, d)), self.refresh_result()))).props('outlined dense').classes('w-full field')  # v1.00  # v1.13
                 ui.select(['Aus', 'Ein'], value='Ein' if self.pattern.hsv else 'Aus', label='HSV-Werte statt RGB-Werte verwenden', on_change=self.set_hsv_mode).props('outlined dense').classes('w-full field').tooltip('Profioption: Die drei Kanäle stehen für H, S und V, jeweils 0 bis 255.')  # v1.07
             with ui.element('section').classes('cardx'):  # v1.00
                 ui.label('Art des Ablaufs (Mode)').classes('heading')  # v1.00
-                ui.select(list(MODES), value=next(k for k,v in MODES.items() if v == self.pattern.mode), label='Wiedergabemodus', on_change=self.changed(lambda e: (setattr(self.pattern, 'mode', MODES[e.value]), self.result.refresh()))).props('outlined dense').classes('w-full field')  # v1.00
+                # ui.select(list(MODES), value=next(k for k,v in MODES.items() if v == self.pattern.mode), label='Wiedergabemodus', on_change=self.changed(lambda e: (setattr(self.pattern, 'mode', MODES[e.value]), self.result.refresh()))).props('outlined dense').classes('w-full field')  # v1.00  # v1.13 (entfallen)
+                ui.select(list(MODES), value=next(k for k,v in MODES.items() if v == self.pattern.mode), label='Wiedergabemodus', on_change=self.changed(lambda e: (setattr(self.pattern, 'mode', MODES[e.value]), self.refresh_result()))).props('outlined dense').classes('w-full field')  # v1.00  # v1.13
                 ui.label('Steuerung des Ablaufs (Flags)').classes('heading section-gap')  # v1.00
                 with ui.column().classes('flags w-full'):  # v1.00
                     self.flags()  # v1.00
@@ -533,7 +560,8 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
             state['jump'] = None  # v1.00
         self.pattern.steps[index].goto = self.goto_token(**state)  # v1.00
         self.timeline.refresh()  # v1.00
-        self.result.refresh()  # v1.00
+        # self.result.refresh()  # v1.00  # v1.13 (entfallen)
+        self.refresh_result()  # v1.00  # v1.13
 
     def jump_targets(self):  # v1.00
         targets = []  # v1.00
@@ -645,7 +673,8 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
             state['end'] = False  # v1.00
         self.pattern.steps[index].goto = self.goto_token(**state)  # v1.00
         self.timeline.refresh()  # v1.00
-        self.result.refresh()  # v1.00
+        # self.result.refresh()  # v1.00  # v1.13 (entfallen)
+        self.refresh_result()  # v1.00  # v1.13
 
     def menu_row(self, label, shortcut=''):  # v1.00
         with ui.row().classes('w-full items-center justify-between no-wrap gap-8'):  # v1.00
@@ -783,7 +812,9 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
         family = 'XPatternT' if self.pattern.from_current else 'APatternT' if self.pattern.fade else 'PatternT'  # v1.00
         inp = 'SI_LocalVar' if self.pattern.goto_mode != GotoActivation.NONE else 'SI_1'  # v1.00
         args = ['0', str(self.metadata_byte(free)), inp, str(self.pattern.channels), str(self.pattern.minimum), str(self.pattern.maximum), str(self.pattern.inactive), self.mode_text()]  # v1.00
-        args += [self.format_time(t) for t in times]  # v1.00
+        # args += [self.format_time(t) for t in times]  # v1.00  # v1.13 (entfallen)
+        args[7],time_args=encoded_times(times,args[7])  # v1.13
+        args+=time_args  # v1.13
         args += [str(v) for v in pattern]  # v1.00
         time_count = self.time_definition_count()  # v1.00
         goto = self.encoded_goto()  # v1.00
@@ -811,7 +842,8 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
         with self.root:  # v1.08
             self.pattern.start=START[event.value]  # v1.08
             self.commit()  # v1.08
-            await self.result.refresh()  # v1.08
+            # await self.result.refresh()  # v1.08  # v1.13 (entfallen)
+            await self.refresh_result()  # v1.08  # v1.13
             await self.timeline.refresh()  # v1.08
 
     def shared_rgb_group(self,channel):  # v1.09
@@ -841,11 +873,13 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
         with self.root:  # v1.07
             self.pattern.hsv = event.value == 'Ein'  # v1.07
             self.commit()  # v1.07
-            await self.result.refresh()  # v1.07
+            # await self.result.refresh()  # v1.07  # v1.13 (entfallen)
+            await self.refresh_result()  # v1.07  # v1.13
             await self.timeline.refresh()  # v1.07
 
     def refresh_all(self):  # v1.00
-        self.result.refresh()  # v1.00
+        # self.result.refresh()  # v1.00  # v1.13 (entfallen)
+        self.refresh_result()  # v1.00  # v1.13
         self.timeline.refresh()  # v1.00
 
     def ensure_values(self):  # v1.00
@@ -860,12 +894,64 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
         self.ensure_values()  # v1.00
         self.refresh_all()  # v1.00
 
+    def cancel_channel_timer(self):  # v1.13
+        task=getattr(self,'_channel_task',None)  # v1.13
+        if task is not None and task is not asyncio.current_task():task.cancel()  # v1.13
+        self._channel_task=None  # v1.13
+
+    def channel_number_pointer(self,event=None):  # v1.13
+        self._channel_edit_kind='mouse'  # v1.13
+
+    async def channel_number_key(self,event):  # v1.13
+        key=event.args.get('key','')  # v1.13
+        self.cancel_channel_timer()  # v1.13
+        self._channel_edit_kind='keyboard'  # v1.13
+        if key=='Enter':await self.apply_channel_number()  # v1.13
+
+    def channel_number_changed(self,event):  # v1.13
+        if not getattr(self,'_applying_channel_number',False) and getattr(self,'_channel_edit_kind','keyboard')=='mouse':  # v1.13
+            self.schedule_channel_number()  # v1.13
+
+    def schedule_channel_number(self):  # v1.13
+        self.cancel_channel_timer()  # v1.13
+        async def later():  # v1.13
+            try:  # v1.13
+                await asyncio.sleep(2)  # v1.13
+                await self.apply_channel_number()  # v1.13
+            except asyncio.CancelledError:pass  # v1.13
+        self._channel_task=background_tasks.create(later(),name='Timeline-Kanalzahl übernehmen')  # v1.13
+
+    async def channel_number_blur(self,event=None):  # v1.13
+        if getattr(self,'_channel_edit_kind','keyboard')=='mouse':  # v1.13
+            if getattr(self,'_channel_task',None) is None:self.schedule_channel_number()  # v1.13
+        else:await self.apply_channel_number()  # v1.13
+
+    async def apply_channel_number(self):  # v1.13
+        self.cancel_channel_timer()  # v1.13
+        if self.root.is_deleted:return  # v1.13
+        value=self.integer(self.channel_input.value,1,255,self.pattern.channels)  # v1.13
+        if value==self.pattern.channels:  # v1.13
+            self._applying_channel_number=True  # v1.13
+            try:self.channel_input.set_value(value)  # v1.13
+            finally:self._applying_channel_number=False  # v1.13
+            return  # v1.13
+        async with busy(self):  # v1.13
+            if self.root.is_deleted:return  # v1.13
+            if self.integer(self.channel_input.value,1,255,self.pattern.channels)!=value:return  # v1.13
+            self._applying_channel_number=True  # v1.13
+            try:  # v1.13
+                self.channel_input.set_value(value)  # v1.13
+                self.changed(lambda e:self.set_channels(e.value))(SimpleNamespace(value=value))  # v1.13
+            finally:self._applying_channel_number=False  # v1.13
+        self._channel_edit_kind='keyboard'  # v1.13
+
     def set_fade(self, v):  # v1.00
         self.pattern.fade = bool(v)  # v1.00
         if not self.pattern.fade:  # v1.00
             self.pattern.from_current = self.pattern.ease = False  # v1.00
         self.flags.refresh()  # v1.00
-        self.result.refresh()  # v1.00
+        # self.result.refresh()  # v1.00  # v1.13 (entfallen)
+        self.refresh_result()  # v1.00  # v1.13
         self.timeline.refresh()  # v1.00
 
     def visual_level(self, raw):  # v1.00
@@ -1031,7 +1117,8 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
         if enabled:flags.append(name)  # v1.08
         self.pattern.activation_flags=' | '.join(flags) or 'CM_NORMAL'  # v1.08
         self.goto_panel.refresh()  # v1.08
-        self.result.refresh()  # v1.08
+        # self.result.refresh()  # v1.08  # v1.13 (entfallen)
+        self.refresh_result()  # v1.08  # v1.13
 
     def start_point_count(self):  # v1.08
         return 1+sum(bool(self.parse_goto_token(step.goto)['start']) for i,step in enumerate(self.pattern.steps[:self.used_step_count()]) if i>0)  # v1.08
@@ -1055,21 +1142,27 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
         return generator_columns(p.goto_mode.value,self.start_point_count(),p.channels,int(p.start),ignore_zero=p.ignore_zero)  # v1.08
 
     def activation_time_field(self,label,attr):  # v1.08
-        entry=ui.input(tr(label),value=str(getattr(self.pattern,attr)),on_change=self.changed(lambda e:(setattr(self.pattern,attr,str(e.value or '').strip()),self.result.refresh())),validation=lambda value:None if normalize_time(value) is not None else tr('Ungültige Aktivierungszeit. Erlaubt sind 0 bis 1048560 ms, z. B. 30 Sek oder 2 Min.')).props('outlined dense').classes('w-full field')  # v1.08
+        # entry=ui.input(tr(label),value=str(getattr(self.pattern,attr)),on_change=self.changed(lambda e:(setattr(self.pattern,attr,str(e.value or '').strip()),self.result.refresh())),validation=lambda value:None if normalize_time(value) is not None else tr('Ungültige Aktivierungszeit. Erlaubt sind 0 bis 1048560 ms, z. B. 30 Sek oder 2 Min.')).props('outlined dense').classes('w-full field')  # v1.08  # v1.13 (entfallen)
+        entry=ui.input(tr(label),value=str(getattr(self.pattern,attr)),on_change=self.changed(lambda e:(setattr(self.pattern,attr,str(e.value or '').strip()),self.refresh_result())),validation=lambda value:None if normalize_time(value) is not None else tr('Ungültige Aktivierungszeit. Erlaubt sind 0 bis 1048560 ms, z. B. 30 Sek oder 2 Min.')).props('outlined dense').classes('w-full field')  # v1.08  # v1.13
         return entry  # v1.08
 
     def set_goto(self, label):  # v1.00
+        was_off=self.pattern.goto_mode==GotoActivation.NONE  # v1.13
         self.pattern.goto_mode = GOTOS[label]  # v1.00
         if self.pattern.goto_mode not in {GotoActivation.BUTTONS, GotoActivation.ONE_TIME, GotoActivation.BINARY}:  # v1.00
             self.pattern.ignore_zero = False  # v1.00
         self.goto_panel.refresh()  # v1.00
-        self.timeline.refresh()  # v1.00
-        self.result.refresh()  # v1.00
+        # self.timeline.refresh()  # v1.00  # v1.13 (entfallen)
+        if was_off!=(self.pattern.goto_mode==GotoActivation.NONE):  # v1.13
+            self.timeline.refresh()  # v1.13
+        # self.result.refresh()  # v1.00  # v1.13 (entfallen)
+        self.refresh_result()  # v1.00  # v1.13
 
     def set_step(self, si, ch, v):  # v1.00
         self.ensure_values()  # v1.00
         self.pattern.steps[si].values[ch] = str(v if v is not None else '').strip()  # v1.00
-        self.result.refresh()  # v1.00
+        # self.result.refresh()  # v1.00  # v1.13 (entfallen)
+        self.refresh_result()  # v1.00  # v1.13
 
     @ui.refreshable  # v1.00
     def result(self):  # v1.00
@@ -1110,11 +1203,15 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
     def flags(self):  # v1.00
         ui.checkbox('Weicher Übergang', value=self.pattern.fade, on_change=self.changed(lambda e: self.set_fade(e.value))).classes('flag')  # v1.00
         state = 'flag child' + ('' if self.pattern.fade else ' dim')  # v1.00
-        ui.checkbox('Vom aktuellen Wert beginnen', value=self.pattern.from_current, on_change=self.changed(lambda e: (setattr(self.pattern, 'from_current', bool(e.value)), self.result.refresh(), self.timeline.refresh()))).props('disable' if not self.pattern.fade else '').classes(state)  # v1.00
-        ui.checkbox('Sanft beschleunigen und abbremsen', value=self.pattern.ease, on_change=self.changed(lambda e: (setattr(self.pattern, 'ease', bool(e.value)), self.result.refresh()))).props('disable' if not self.pattern.fade else '').classes(state).tooltip('Beginnt langsam, wird in der Mitte schneller und läuft am Ende weich aus.')  # v1.00
+        # ui.checkbox('Vom aktuellen Wert beginnen', value=self.pattern.from_current, on_change=self.changed(lambda e: (setattr(self.pattern, 'from_current', bool(e.value)), self.result.refresh(), self.timeline.refresh()))).props('disable' if not self.pattern.fade else '').classes(state)  # v1.00  # v1.13 (entfallen)
+        ui.checkbox('Vom aktuellen Wert beginnen', value=self.pattern.from_current, on_change=self.changed(lambda e: (setattr(self.pattern, 'from_current', bool(e.value)), self.refresh_result(), self.timeline.refresh()))).props('disable' if not self.pattern.fade else '').classes(state)  # v1.00  # v1.13
+        # ui.checkbox('Sanft beschleunigen und abbremsen', value=self.pattern.ease, on_change=self.changed(lambda e: (setattr(self.pattern, 'ease', bool(e.value)), self.result.refresh()))).props('disable' if not self.pattern.fade else '').classes(state).tooltip('Beginnt langsam, wird in der Mitte schneller und läuft am Ende weich aus.')  # v1.00  # v1.13 (entfallen)
+        ui.checkbox('Sanft beschleunigen und abbremsen', value=self.pattern.ease, on_change=self.changed(lambda e: (setattr(self.pattern, 'ease', bool(e.value)), self.refresh_result()))).props('disable' if not self.pattern.fade else '').classes(state).tooltip('Beginnt langsam, wird in der Mitte schneller und läuft am Ende weich aus.')  # v1.00  # v1.13
 #         ui.checkbox('¼ Geschwindigkeit', value=self.pattern.slow, on_change=self.changed(lambda e: (setattr(self.pattern, 'slow', bool(e.value)), self.result.refresh()))).classes('flag')  # v1.00  # v1.11 (entfallen)
-        ui.checkbox('Schaltzustand umkehren', value=self.pattern.invert, on_change=self.changed(lambda e: (setattr(self.pattern, 'invert', bool(e.value)), self.result.refresh()))).classes('flag').tooltip('Kehrt die Wirkung des Steuereingangs um: Aus wird zu Ein und Ein wird zu Aus.')  # v1.00
-        ui.checkbox('Abschaltung blockieren', value=self.pattern.no_off, on_change=self.changed(lambda e: (setattr(self.pattern, 'no_off', bool(e.value)), self.result.refresh()))).classes('flag')  # v1.00
+        # ui.checkbox('Schaltzustand umkehren', value=self.pattern.invert, on_change=self.changed(lambda e: (setattr(self.pattern, 'invert', bool(e.value)), self.result.refresh()))).classes('flag').tooltip('Kehrt die Wirkung des Steuereingangs um: Aus wird zu Ein und Ein wird zu Aus.')  # v1.00  # v1.13 (entfallen)
+        ui.checkbox('Schaltzustand umkehren', value=self.pattern.invert, on_change=self.changed(lambda e: (setattr(self.pattern, 'invert', bool(e.value)), self.refresh_result()))).classes('flag').tooltip('Kehrt die Wirkung des Steuereingangs um: Aus wird zu Ein und Ein wird zu Aus.')  # v1.00  # v1.13
+        # ui.checkbox('Abschaltung blockieren', value=self.pattern.no_off, on_change=self.changed(lambda e: (setattr(self.pattern, 'no_off', bool(e.value)), self.result.refresh()))).classes('flag')  # v1.00  # v1.13 (entfallen)
+        ui.checkbox('Abschaltung blockieren', value=self.pattern.no_off, on_change=self.changed(lambda e: (setattr(self.pattern, 'no_off', bool(e.value)), self.refresh_result()))).classes('flag')  # v1.00  # v1.13
 
     @ui.refreshable  # v1.00
     def goto_panel(self):  # v1.00
@@ -1132,7 +1229,8 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
 #             ui.number('Maximale Zeit (ms)', value=self.pattern.max_time, min=0, on_change=self.changed(lambda e: setattr(self.pattern, 'max_time', self.integer(e.value, 0, 1020000, 120000)))).props('outlined dense').classes('w-full field')  # v1.08  # v1.08 (entfallen)
         p=self.pattern  # v1.08
         if p.goto_mode in {GotoActivation.BUTTONS,GotoActivation.ONE_TIME,GotoActivation.BINARY}:  # v1.08
-            ui.checkbox(tr('Startpunkt 0 ignorieren'),value=p.ignore_zero,on_change=self.changed(lambda e:(setattr(p,'ignore_zero',bool(e.value)),self.result.refresh()))).classes('flag')  # v1.08
+            # ui.checkbox(tr('Startpunkt 0 ignorieren'),value=p.ignore_zero,on_change=self.changed(lambda e:(setattr(p,'ignore_zero',bool(e.value)),self.result.refresh()))).classes('flag')  # v1.08  # v1.13 (entfallen)
+            ui.checkbox(tr('Startpunkt 0 ignorieren'),value=p.ignore_zero,on_change=self.changed(lambda e:(setattr(p,'ignore_zero',bool(e.value)),self.refresh_result()))).classes('flag')  # v1.08  # v1.13
         if p.goto_mode in {GotoActivation.COUNTER,GotoActivation.RAND_BUTTON}:  # v1.08
             for label,flag in [('Startpunkt 0 ignorieren','CF_SKIP0'),('Eingang invertieren','CF_INV_INPUT'),('Reset, wenn lange betätigt','CF_RESET_LONG'),('Am Ende wieder von vorne beginnen','CF_ROTATE'),('Auf- und Abzähler (Richtung am Ende umkehren)','CF_PINGPONG')]:  # v1.08
                 ui.checkbox(tr(label),value=flag in self.activation_flags_list(),on_change=self.changed(lambda e,f=flag:self.toggle_activation_flag(f,bool(e.value)))).classes('flag w-full')  # v1.08
@@ -1187,13 +1285,15 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
         self.pattern.steps.insert(position, Step(values=[''] * self.pattern.channels))  # v1.00
         self.history_controls.refresh()  # v1.00
         self.timeline.refresh()  # v1.00
-        self.result.refresh()  # v1.00
+        # self.result.refresh()  # v1.00  # v1.13 (entfallen)
+        self.refresh_result()  # v1.00  # v1.13
 
     def restore_snapshot(self, snapshot):  # v1.00
         self.pattern.__dict__.clear()  # v1.00
         self.pattern.__dict__.update(deepcopy(snapshot.pattern.__dict__))  # v1.00
         self.timeline.refresh()  # v1.00
-        self.result.refresh()  # v1.00
+        # self.result.refresh()  # v1.00  # v1.13 (entfallen)
+        self.refresh_result()  # v1.00  # v1.13
         self.history_controls.refresh()  # v1.00
 
     def undo_edit(self):  # v1.00
@@ -1238,7 +1338,8 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
         self.editor_history.checkpoint(self.editor_snapshot())  # v1.00
         self.pattern.steps = delete_step(self.pattern.steps, index, self.parse_goto_token, self.goto_token, lambda: Step(values=[''] * self.pattern.channels), append_blank=False)  # v1.00
         self.timeline.refresh()  # v1.00
-        self.result.refresh()  # v1.00
+        # self.result.refresh()  # v1.00  # v1.13 (entfallen)
+        self.refresh_result()  # v1.00  # v1.13
         self.history_controls.refresh()  # v1.00
 
     def column_context_menu(self, index):  # v1.00
@@ -1265,7 +1366,8 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
                 for i, s in enumerate(self.pattern.steps):  # v1.00
                     inherited = durations[i] if i < len(durations) and (not str(s.duration or '').strip()) else None  # v1.00
                     placeholder = str(inherited) if inherited is not None else ''  # v1.00
-                    field = ui.input(value=str(s.duration), placeholder=placeholder, on_change=self.changed(lambda e, j=i: (setattr(self.pattern.steps[j], 'duration', str(e.value or '').strip()), self.result.refresh()))).props('dense borderless').classes('cell duration-cell' + (' duration-invalid' if i in issues_by_col else ''))  # v1.00
+                    # field = ui.input(value=str(s.duration), placeholder=placeholder, on_change=self.changed(lambda e, j=i: (setattr(self.pattern.steps[j], 'duration', str(e.value or '').strip()), self.result.refresh()))).props('dense borderless').classes('cell duration-cell' + (' duration-invalid' if i in issues_by_col else ''))  # v1.00  # v1.13 (entfallen)
+                    field = ui.input(value=str(s.duration), placeholder=placeholder, on_change=self.changed(lambda e, j=i: (setattr(self.pattern.steps[j], 'duration', str(e.value or '').strip()), self.refresh_result()))).props('dense borderless').classes('cell duration-cell' + (' duration-invalid' if i in issues_by_col else ''))  # v1.00  # v1.13
                     if inherited is not None:  # v1.00
                         field.style('--q-field-placeholder-color:#9aa3ab;color:#9aa3ab').props('input-class=text-grey-5')  # v1.00
                     field.on('blur', lambda e: self.timeline.refresh())  # v1.00
@@ -1287,7 +1389,8 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
 #                                 self.pattern.steps[j].goto = str(field.value or '').strip().upper()  # v1.08 (entfallen)
                                 changed=self.pattern.steps[j].goto!=token  # v1.08
                                 self.pattern.steps[j].goto=token  # v1.08
-                                self.result.refresh()  # v1.00
+                                # self.result.refresh()  # v1.00  # v1.13 (entfallen)
+                                self.refresh_result()  # v1.00  # v1.13
                                 return changed  # v1.08
 
                             def commit_goto_enter(e=None, j=i, field=goto_input):  # v1.00

@@ -1,11 +1,12 @@
-# Datei-Version: 1.18 (2026-12-24) - web_timeline.py
+# Datei-Version: 1.19 (2026-12-26) - web_timeline.py
 # Name: web_timeline.py
 # Path: _web/web_timeline.py
-# Version: 1.18
-# Last Update: 2026-12-24
+# Version: 1.19
+# Last Update: 2026-12-26
 # Author: moosbewohner, Harold Linke
 # Licence: LGPL V2.1
 # History of Change:
+#   1.19 2026-12-26 moosbewohner: Gemeinsame mittige Ladeanzeige und Multiplexer-Aufruf mit sichtbarem Ladebeginn.
 #   1.18  2026-12-24  Version 6.65 (Issue 241, Schritt C): kein install der Fenster mehr nötig
 #   1.17  2026-12-24  Version 6.64 (Issue 241): auskommentierte alte Zeilen (vor 6.20 entfallen) entfernt
 #   1.16 2026-12-22 moosbewohner: Von Main und Hilfsseiten aus die Auswahl anderer löschbarer Timelines öffnen; Schutz unverändert.
@@ -28,6 +29,8 @@
 from copy import deepcopy  # v1.00
 from functools import partial  # v1.04
 from pathlib import Path  # v1.02
+from contextlib import asynccontextmanager  # v1.19
+from _web.web_busy import busy  # v1.19
 from _web import web_toolbar  # v1.02
 from _web import web_dialogs  # v1.04
 from _web.timeline_modules import TimelineModulesMixin  # v1.11
@@ -110,6 +113,10 @@ TIMELINE_TOOLS = (  # v1.02
 
 # class TimelineView(TimelineTabsMixin,web_pattgen.PatternView):  # v1.11 (entfallen)
 class TimelineView(TimelineModulesMixin,TimelineTabsMixin,web_pattgen.PatternView):  # v1.11
+    @asynccontextmanager  # v1.19
+    async def loading(self,delay=0):  # v1.19
+        async with busy(self):yield  # v1.19
+
     options_title='Beispiele'  # v1.11
     options_allow_delete=False  # v1.08
     options_show_files=False  # v1.11
@@ -549,7 +556,10 @@ class TimelineView(TimelineModulesMixin,TimelineTabsMixin,web_pattgen.PatternVie
                         self.page.use(self.ws)  # v1.15
                     yield name, name == self.ws.Name, code  # v1.15
 
-    def on_multiplexer(self):  # v1.15
+    async def on_multiplexer(self):  # v1.19
+        async with busy(self):self.open_multiplexer()  # v1.19
+
+    def open_multiplexer(self):  # v1.19
         if not hasattr(self, 'mux_dialog'):  # v1.15
             from _web import multiplexer_app  # v1.15
             ui.add_css(multiplexer_app.CSS)  # v1.15

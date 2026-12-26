@@ -1,7 +1,8 @@
-# Datei-Version: 1.01 (2026-12-22)
-# Name: web_zugziel.py | Version: 1.01 | Author: moosbewohner
-# Path: _web/web_zugziel.py | Last Update: 2026-12-22
+# Datei-Version: 1.02 (2026-12-26) - web_zugziel.py
+# Name: web_zugziel.py | Version: 1.02 | Author: moosbewohner
+# Path: _web/web_zugziel.py | Last Update: 2026-12-26
 # Licence: LGPL V2.1
+#   1.02 2026-12-26 moosbewohner: Gemeinsame Ladeanzeige beim Bahnhofswechsel, Laden, Speichern und Exportieren.
 # History: 1.00 2026-12-17 Benannte Bahnhofsreiter mit eigener JSON, getrennten Verbindungen, sicherem Wechsel und Löschmenü.
 #   2026-12-20 Spaltenbreiten je Bahnhof und Tabelle speichern, Eingabefelder begrenzen und DCC-Adressübersicht benennen.
 #   Bahnhof-Export ohne WLAN-/OTA-Daten; DCC-Adressübersicht in der Bereichsleiste.
@@ -23,6 +24,7 @@ import re  # v1.00
 
 from nicegui import run, ui  # v1.00
 from _web.web_i18n import tr  # v1.00
+from _web.web_busy import busy  # v1.02
 from _web import web_toolbar  # v1.01
 from _web.web_zugziel_messages import error_text  # v1.00
 from headless import headless_zugziel as data  # v1.00
@@ -308,8 +310,9 @@ class Editor(DeviceTools):  # v1.00
                 if not await self.save_station():  # v1.00
                     self.station_tabs.set_value(self.station_id)  # v1.00
                     return  # v1.00
-                project = self.stations.select(target)  # v1.00
-                self.activate_station(target, project)  # v1.00
+                async with busy(self):  # v1.02
+                    project = self.stations.select(target)  # v1.00
+                    self.activate_station(target, project)  # v1.00
             except (ValueError, OSError) as error:  # v1.00
                 self.station_tabs.set_value(self.station_id)  # v1.00
                 ui.notify(error_text(error), type='negative')  # v1.00
@@ -374,10 +377,11 @@ class Editor(DeviceTools):  # v1.00
         async with self.station_lock:  # v1.00
             if self.building:return False  # v1.00
             if not await self.save_station():return False  # v1.00
-            self.stations.save(self.station_id, candidate)  # v1.00
-            self.project = self.stations.load(self.station_id)  # v1.00
-            self._address_basis = copy.deepcopy(self.project)  # v1.00
-            self.content.refresh()  # v1.00
+            async with busy(self):  # v1.02
+                self.stations.save(self.station_id, candidate)  # v1.00
+                self.project = self.stations.load(self.station_id)  # v1.00
+                self._address_basis = copy.deepcopy(self.project)  # v1.00
+                self.content.refresh()  # v1.00
             return True  # v1.00
 
     def text_columns(self):  # v1.00
@@ -728,7 +732,8 @@ class Editor(DeviceTools):  # v1.00
     async def save_station(self):  # v1.00
         if self.station_id is None:return True  # v1.00
         try:  # v1.00
-            self.stations.save(self.station_id, await self.collect())  # v1.00
+            project=await self.collect()  # v1.02: Eine nötige Rückfrage nicht mit der Ladeanzeige überdecken.
+            async with busy(self):self.stations.save(self.station_id,project)  # v1.02
             self.status.set_text(tr('Gespeichert'))  # v1.00
             return True  # v1.00
         except AddressChangeCancelled:  # v1.00
@@ -834,7 +839,8 @@ class Editor(DeviceTools):  # v1.00
             ui.label(tr('Zugzielanzeiger-Datei laden')).classes('text-h6')  # v1.00
             async def uploaded(event):  # v1.00
                 try:  # v1.00
-                    candidate = data.load_project(await event.file.read())  # v1.00
+                    async with busy(self):  # v1.02
+                        candidate = await asyncio.to_thread(data.load_project,await event.file.read())  # v1.02
                     if not await self.import_station_project(candidate):return  # v1.00
                     self.status.set_text(event.file.name)  # v1.00
                     dialog.close()  # v1.00
@@ -847,12 +853,13 @@ class Editor(DeviceTools):  # v1.00
 
     async def export_json(self):  # v1.00
         if await self.save():  # v1.00
-            ui.download(data.export_project(self.stations.load(self.station_id)), self.stations.export_name(self.station_id))  # v1.00
+            async with busy(self):  # v1.02
+                ui.download(data.export_project(self.stations.load(self.station_id)), self.stations.export_name(self.station_id))  # v1.00
 
     async def usb_dialog(self):  # v1.00
         if self.building:  # v1.00
             return  # v1.00
-        ports = await run.io_bound(data.usb_ports)  # v1.00
+        async with busy(self):ports = await run.io_bound(data.usb_ports)  # v1.02
         defaults = data.connection_defaults(self.project, ports)  # v1.00
         station_id = self.station_id  # v1.00
         with ui.dialog() as dialog, ui.card().classes('w-full max-w-lg'):  # v1.00
